@@ -15,6 +15,13 @@
       "when": 1798294648922,
       "tag": "0001_add_login_and_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798295704350,
+      "tag": "0002_add_carts_and_orders",
+      "breakpoints": true
     }
   ]
 }

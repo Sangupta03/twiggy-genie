@@ -13,3 +13,7 @@ if (!process.env.DATABASE_URL) {
 export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 export const db = drizzle({ client: pool, schema });
+
+// Either the database itself or a transaction, for code that only reads.
+export type Reader = Pick<typeof db, "select">;
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
