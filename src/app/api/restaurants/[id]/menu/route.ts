@@ -1,0 +1,6 @@
+import { getMenu } from "@/services/catalog";
+import { handle } from "../../../handle";
+
+export function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  return handle(async (userId) => getMenu(userId, (await params).id));
+}
