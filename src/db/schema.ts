@@ -146,3 +146,10 @@ export const orderItems = pgTable(
   },
   (table) => [primaryKey({ columns: [table.orderId, table.dishId] })],
 );
+
+// Lets an AI assistant act for a user. One token each: a new one replaces it.
+export const mcpTokens = pgTable("mcp_tokens", {
+  userId: ownerId().primaryKey(),
+  tokenHash: text("token_hash").notNull().unique(), // never the token itself
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
