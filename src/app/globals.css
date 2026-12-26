@@ -27,3 +27,26 @@ body {
     @apply outline-2 outline-offset-2 outline-ink;
   }
 }
+
+/* The Safety Receipt: a torn bottom edge, and lines that print one by one. */
+.receipt {
+  mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) 50% / 16px 100%;
+}
+
+.print-line {
+  animation: print-line 150ms ease-out both;
+}
+
+@keyframes print-line {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Some people feel unwell when things move, and turn this on in their settings. */
+@media (prefers-reduced-motion: reduce) {
+  .print-line {
+    animation: none;
+  }
+}
