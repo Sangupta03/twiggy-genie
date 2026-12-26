@@ -31,3 +31,25 @@ A dish is also blocked when the user avoids something the dataset does not track
 ### Delivery time
 
 ETA = the slowest dish's prep time + travel time. Travel uses the straight-line distance, multiplied by 1.3 for bends in the road, at 25 km/h. The factor and speed are our estimates, because the dataset gives neither.
+
+### Placing an order
+
+Placing needs a confirmation id from the preview. The id is random, belongs to one user, lasts 5 minutes and works once. Any cart change deletes it. It also stops working if a price or the delivery address changes.
+
+The id is used up and the order is created in one database transaction. The cart row is locked first, so two requests at the same moment cannot both succeed.
+
+All the safety rules run again at placement, using fresh data.
+
+### The second yes cannot be skipped
+
+An order above ₹2,000 or over budget always returns `needs_reconfirmation` on the first attempt. A yes only counts after that. An AI assistant that sends the yes early still gets the question.
+
+### Carts and restaurants
+
+- A cart holds dishes from one restaurant, because an order is one delivery.
+- A restaurant in another city is blocked, because it could not deliver.
+- `is_open` decides whether a restaurant takes orders. Opening hours are only shown.
+
+### Order states
+
+The state is calculated from the time since the order was placed, so there is no background timer. Orders are accepted after 1 minute and cooking starts after 3. They leave when the slowest dish is ready and arrive at the ETA. Cancelling is allowed until cooking starts.
