@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react";
 import type { Check } from "@/core/types";
+import { CartSheet } from "./cart-sheet";
 import { SafetyReceipt } from "./safety-receipt";
 
 type Cart = {
@@ -42,8 +43,8 @@ export function CartPanel({ changes }: { changes: number }) {
     };
   }, [changes]);
 
-  return (
-    <aside className="space-y-4">
+  const contents = (
+    <div className="space-y-4">
       <div className="rounded-md bg-surface p-4">
         <h2 className="text-lg font-semibold">Your cart</h2>
         {status === "loading" && <p className="mt-2">Loading your cart</p>}
@@ -51,6 +52,18 @@ export function CartPanel({ changes }: { changes: number }) {
         {status === "ready" && (cart ? <CartContents cart={cart} /> : <p className="mt-2">Nothing here yet. Ask Genie for something.</p>)}
       </div>
       {cart && <SafetyReceipt receipt={{ dishes: cart.items, order: cart.orderChecks }} />}
+    </div>
+  );
+
+  // Large screens show the cart beside the chat. Phones show a bar that opens it.
+  return (
+    <aside>
+      <div className="hidden lg:block">{contents}</div>
+      {cart && (
+        <CartSheet itemCount={cart.items.reduce((sum, item) => sum + item.quantity, 0)} total={cart.total}>
+          {contents}
+        </CartSheet>
+      )}
     </aside>
   );
 }

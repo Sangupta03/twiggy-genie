@@ -24,7 +24,8 @@ export function Chat() {
   }
 
   return (
-    <section className="mx-auto max-w-2xl p-4">
+    <div className="mx-auto grid max-w-6xl gap-6 p-4 pb-24 lg:grid-cols-[1fr_22rem]">
+    <section>
       <ol className="space-y-4">
         {messages.map((message) => (
           <li key={message.id} className={message.role === "user" ? "text-right" : ""}>
@@ -56,7 +57,8 @@ export function Chat() {
         </label>
         <button className="button" disabled={busy}>Send</button>
       </form>
+      </section>
       <CartPanel changes={toolsDone} />
-    </section>
+    </div>
   );
 }
