@@ -2,7 +2,8 @@
 
 import { placeSchema } from "@/services/order-input";
 import { listOrders, placeOrder } from "@/services/orders";
-import { handle, readBody } from "../handle";
+import { handle } from "../handle";
+import { readBody } from "../respond";
 
 export function GET() {
   return handle(async (userId) => ({ orders: await listOrders(userId) }));
