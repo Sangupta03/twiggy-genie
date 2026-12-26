@@ -53,3 +53,15 @@ An order above ₹2,000 or over budget always returns `needs_reconfirmation` on 
 ### Order states
 
 The state is calculated from the time since the order was placed, so there is no background timer. Orders are accepted after 1 minute and cooking starts after 3. They leave when the slowest dish is ready and arrive at the ETA. Cancelling is allowed until cooking starts.
+
+## MCP server
+
+AI assistants connect to `/mcp` over Streamable HTTP with one bearer token per user. There are 8 tools. They contain no safety logic: they call the same services as the website, so every rule holds without Genie.
+
+- **Tokens.** A token is 32 random bytes, and we store only its SHA-256 hash. Creating a new token stops the old one.
+- **Identity.** No tool accepts a user id. It always comes from the token.
+- **Untrusted text.** Restaurant descriptions are never read by the search or menu code, so hidden commands in them cannot reach an assistant.
+- **Changing a cart.** `add_to_cart` has a `mode`. `set` makes an exact quantity, and 0 removes the dish. This keeps the list to the 8 required tools.
+- **Errors.** Known problems return a code, such as `BLOCKED`, with the failed checks. Unexpected errors are logged, and the assistant is told only that something went wrong.
+
+The server cannot tell whether a person really said yes. It can only make sure that a preview came first, and that large or over-budget orders take a second request.
