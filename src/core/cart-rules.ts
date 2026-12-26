@@ -16,7 +16,7 @@ export type Decision = "allowed" | "needs_reconfirmation" | "blocked";
 export function checkCart(
   lines: CartLine[],
   profile: Profile,
-  restaurant: { isOpen: boolean },
+  restaurant: { isOpen: boolean; inUserCity: boolean },
 ): CartResult {
   const total = lines.reduce((sum, line) => sum + line.dish.price * line.quantity, 0);
 
@@ -26,6 +26,7 @@ export function checkCart(
     order: [
       checkQuantities(lines),
       checkOpen(restaurant.isOpen),
+      checkArea(restaurant.inUserCity),
       ...checkBudget(total, profile.budget),
       checkLargeOrder(total),
     ],
@@ -57,6 +58,12 @@ function checkOpen(isOpen: boolean): Check {
   return isOpen
     ? { rule: "open", status: "pass", message: "Restaurant is open" }
     : { rule: "open", status: "block", message: "Restaurant is closed and cannot take orders" };
+}
+
+function checkArea(inUserCity: boolean): Check {
+  return inUserCity
+    ? { rule: "area", status: "pass", message: "Delivers in your city" }
+    : { rule: "area", status: "block", message: "This restaurant is in another city" };
 }
 
 function checkBudget(total: number, budget: number | null | undefined): Check[] {

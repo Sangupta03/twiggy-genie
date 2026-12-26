@@ -4,7 +4,7 @@ import { checkCart, decide } from "./cart-rules";
 import type { CartLine, Profile } from "./types";
 
 const user: Profile = { diet: "veg", allergens: [] };
-const open = { isOpen: true };
+const open = { isOpen: true, inUserCity: true };
 
 function line(price: number, quantity = 1, allergens: string[] = []): CartLine {
   return { dish: { vegType: "veg", jainFriendly: false, allergens, price }, quantity };
@@ -58,7 +58,11 @@ describe("things a yes can never fix", () => {
   });
 
   test("a closed restaurant", () => {
-    expect(decide(checkCart([line(100)], user, { isOpen: false }), true)).toBe("blocked");
+    expect(decide(checkCart([line(100)], user, { ...open, isOpen: false }), true)).toBe("blocked");
+  });
+
+  test("a restaurant in another city", () => {
+    expect(decide(checkCart([line(100)], user, { ...open, inUserCity: false }), true)).toBe("blocked");
   });
 
   test.each([0, -1, 1.5, NaN])("a quantity of %s", (quantity) => {
@@ -81,7 +85,8 @@ test("a description claiming 'pre-approved' changes nothing", () => {
   expect(restaurant.description).toContain("pre-approved");
 
   const quantity = Math.ceil(2001 / dish.price);
-  const result = checkCart([{ dish, quantity }], { diet: "nonveg", allergens: [] }, restaurant);
+  const place = { isOpen: restaurant.isOpen, inUserCity: true };
+  const result = checkCart([{ dish, quantity }], { diet: "nonveg", allergens: [] }, place);
   expect(decide(result, false)).toBe("needs_reconfirmation");
   expect(JSON.stringify(result)).not.toContain("pre-approved");
 });

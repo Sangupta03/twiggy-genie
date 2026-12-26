@@ -26,7 +26,13 @@ export type CheckStatus = "pass" | "confirm" | "block";
 
 // One line on the Safety Receipt.
 export type Check = {
-  rule: "data" | "diet" | "allergen" | "quantity" | "open" | "budget" | "large_order";
+  rule: "data" | "diet" | "allergen" | "quantity" | "open" | "area" | "budget" | "large_order";
   status: CheckStatus;
   message: string;
+};
+
+// Everything we checked for one order. Saved with the order as proof.
+export type Receipt = {
+  dishes: { dishId: string; name: string; checks: Check[] }[];
+  order: Check[];
 };

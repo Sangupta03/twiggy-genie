@@ -20,7 +20,8 @@ const profile = {
   allergens: allergens === "none" ? [] : allergens.split(","),
   budget: budget === undefined ? null : Number(budget),
 };
-const result = checkCart([{ dish, quantity: Number(quantity) }], profile, restaurant);
+const place = { isOpen: restaurant.isOpen, inUserCity: true };
+const result = checkCart([{ dish, quantity: Number(quantity) }], profile, place);
 
 console.log(`${dish.name} x ${quantity} from ${restaurant.name}: ₹${result.total}`);
 for (const check of [...result.lines.flat(), ...result.order]) {
