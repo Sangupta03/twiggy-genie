@@ -65,3 +65,13 @@ AI assistants connect to `/mcp` over Streamable HTTP with one bearer token per u
 - **Errors.** Known problems return a code, such as `BLOCKED`, with the failed checks. Unexpected errors are logged, and the assistant is told only that something went wrong.
 
 The server cannot tell whether a person really said yes. It can only make sure that a preview came first, and that large or over-budget orders take a second request.
+
+## Test customers
+
+`POST /api/eval/token` creates a fresh user and returns an MCP token. It uses the same profile checks and safety rules as everyone else, so there is no special test mode. The tests send no address, so we fill in "Test address, Pune" and so on.
+
+The address is open to anyone, because the tests send no password. A test customer can only see and change its own data, and nobody can sign in as one.
+
+## Hosting
+
+The website runs on Vercel in Singapore, next to the Neon database, because each request asks the database several questions. Vercel runs many copies of the website, so nothing important is kept in memory. Carts, confirmation ids and login limits are all in the database.
