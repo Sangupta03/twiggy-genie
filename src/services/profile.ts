@@ -4,6 +4,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db/client";
 import { profiles } from "../db/schema";
+import { ServiceError } from "./errors";
 import type { ProfileInput } from "./profile-input";
 
 // Returns null when the user has not filled in a profile yet.
@@ -22,5 +23,12 @@ export async function saveProfile(userId: string, input: ProfileInput) {
       set: { ...input, updatedAt: new Date() },
     })
     .returning();
+  return profile;
+}
+
+// For anything about food. Without a profile we cannot check a single dish.
+export async function requireProfile(userId: string) {
+  const profile = await getProfile(userId);
+  if (!profile) throw new ServiceError("PROFILE_MISSING", "Fill in your profile first");
   return profile;
 }
