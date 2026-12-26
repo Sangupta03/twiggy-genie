@@ -29,6 +29,13 @@
       "when": 1798316085811,
       "tag": "0003_add_mcp_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798322843036,
+      "tag": "0004_add_rate_limit",
+      "breakpoints": true
     }
   ]
 }

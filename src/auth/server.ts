@@ -13,4 +13,5 @@ if (!process.env.BETTER_AUTH_SECRET) {
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: { enabled: true },
+  rateLimit: { storage: "database" }, // only switched on for the live website
 });

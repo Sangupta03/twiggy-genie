@@ -1,7 +1,7 @@
 // The tables Better Auth needs. Column names follow its version 1.7 docs.
 // Our own code never writes to these directly.
 
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -70,3 +70,12 @@ export const verification = pgTable(
   },
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
+
+// Counts login attempts, so nobody can guess passwords quickly. It is in the
+// database because many copies of the website run at once and must share it.
+export const rateLimit = pgTable("rate_limit", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(), // milliseconds
+});
