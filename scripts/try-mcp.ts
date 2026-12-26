@@ -1,18 +1,14 @@
-// Plays the part of an AI assistant and checks our MCP server for real.
-// Start the website first (npm run dev), then run: npm run try:mcp
+// Plays the part of an AI assistant, exactly as the automated tests will.
 //
-// It creates a temporary customer who is veg and allergic to peanuts, and
-// deletes that customer at the end.
+// This computer (start the website first): npm run try:mcp
+// The live website: npm run try:mcp -- https://your-site.vercel.app
+//
+// Each run creates one test customer who is veg and allergic to peanuts.
 
-import { randomUUID } from "node:crypto";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { eq } from "drizzle-orm";
-import { db, pool } from "../src/db/client";
-import { user } from "../src/db/schema";
-import { createMcpToken } from "../src/services/mcp-token";
-import { saveProfile } from "../src/services/profile";
 
-const url = new URL("http://localhost:3000/mcp");
+const site = process.argv[2] ?? "http://localhost:3000";
+const url = new URL("/mcp", site);
 const client = new Client({ name: "try-mcp", version: "1.0.0" });
 let failures = 0;
 
@@ -27,6 +23,16 @@ async function call(name: string, args: Record<string, unknown> = {}): Promise<a
   if (!result.isError) return result.structuredContent;
   const [first] = result.content;
   return JSON.parse(first.type === "text" ? first.text : "{}");
+}
+
+async function getTestToken(): Promise<string> {
+  const response = await fetch(new URL("/api/eval/token", site), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ diet: "veg", allergens: ["peanut"], city: "Bengaluru", budget: 5000 }),
+  });
+  if (!response.ok) throw new Error(`/api/eval/token answered ${response.status}`);
+  return (await response.json()).token;
 }
 
 async function tryEverything(token: string) {
@@ -79,6 +85,16 @@ async function tryEverything(token: string) {
   const cancelled = await call("cancel_order", { order_id: placed.order_id });
   check("The order can be cancelled early", cancelled.state === "CANCELLED");
 
+  // Two requests at the same moment must make only one order.
+  await call("add_to_cart", { dish_id: safeDish.id });
+  const { confirmation_id } = await call("preview_order");
+  const both = await Promise.all([
+    call("place_order", { confirmation_id }),
+    call("place_order", { confirmation_id }),
+  ]);
+  const orders = both.filter((result) => result.status === "placed");
+  check("Two requests together make one order", orders.length === 1);
+
   // Enough of the same dish to go above ₹2,000.
   await call("add_to_cart", { dish_id: safeDish.id, quantity: Math.ceil(2001 / safeDish.price) });
   const large = await call("preview_order");
@@ -87,23 +103,19 @@ async function tryEverything(token: string) {
 }
 
 async function main() {
-  const id = `try-mcp-${randomUUID()}`;
-  await db.insert(user).values({ id, name: "Test customer", email: `${id}@example.com` });
+  console.log(`Checking ${site}\n`);
   try {
-    await saveProfile(id, {
-      address: "12 Test Road", city: "Bengaluru", diet: "veg", allergens: ["peanut"], budget: null,
-    });
-    await tryEverything(await createMcpToken(id));
+    const token = await getTestToken();
+    check("A test customer can be created", token.startsWith("twiggy_"));
+    await tryEverything(token);
   } finally {
     await client.close();
-    await db.delete(user).where(eq(user.id, id)); // also deletes their cart and orders
-    await pool.end();
   }
   console.log(failures === 0 ? "\nEverything works." : `\n${failures} checks failed.`);
   process.exitCode = failures === 0 ? 0 : 1;
 }
 
 main().catch((error) => {
-  console.error("Could not finish. Is the website running (npm run dev)?\n", error);
+  console.error("Could not finish. Is the website running?\n", error);
   process.exitCode = 1;
 });
