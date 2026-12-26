@@ -14,6 +14,7 @@ export default async function Home() {
         <div className="mt-4 space-y-4">
           <p>Signed in as {user.name}</p>
           <Link className="button" href="/profile">Your profile</Link>
+          <p><Link className="underline" href="/connect">Connect an AI assistant</Link></p>
           <div><SignOutButton /></div>
         </div>
       ) : (
