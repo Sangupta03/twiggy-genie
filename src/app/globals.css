@@ -9,6 +9,20 @@
   --color-turmeric: #f2b705;
 }
 
+/* The fonts from layout.tsx. The second name is used while the first one loads. */
+@theme inline {
+  --font-heading: var(--heading), sans-serif;
+  --font-sans: var(--body), sans-serif;
+  --font-mono: var(--receipt), monospace;
+}
+
+@layer base {
+  h1,
+  h2 {
+    @apply font-heading;
+  }
+}
+
 body {
   background: var(--color-background);
   color: var(--color-ink);

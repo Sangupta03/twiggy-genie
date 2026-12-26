@@ -21,7 +21,7 @@ export function SafetyReceipt({ receipt }: { receipt: Receipt }) {
 
   return (
     <section aria-label="Safety Receipt" className="receipt bg-surface p-4 pb-8 font-mono text-sm">
-      <h2 className="text-center font-semibold uppercase">Safety Receipt</h2>
+      <h2 className="font-mono text-center font-semibold uppercase">Safety Receipt</h2>
       <p className="border-b border-dashed border-ink/40 pb-3 text-center text-xs">Checked by code, not by AI</p>
 
       {sections.map((section) => (
