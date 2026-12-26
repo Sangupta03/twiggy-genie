@@ -9,7 +9,11 @@ import {
   pgEnum,
   pgTable,
   text,
+  timestamp,
 } from "drizzle-orm/pg-core";
+import { user } from "./auth-schema";
+
+export * from "./auth-schema";
 
 export const vegType = pgEnum("veg_type", ["veg", "egg", "nonveg"]);
 
@@ -48,3 +52,18 @@ export const dishes = pgTable(
   // Makes "show me this restaurant's menu" fast.
   (table) => [index("dishes_restaurant_id_idx").on(table.restaurantId)],
 );
+
+export const diet = pgEnum("diet", ["veg", "eggetarian", "jain", "nonveg"]);
+
+export const profiles = pgTable("profiles", {
+  // The user id is also the primary key, so each user has one profile at most.
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  address: text("address").notNull(),
+  city: text("city").notNull(),
+  diet: diet("diet").notNull(),
+  allergens: text("allergens").array().notNull(), // [] means the user has none
+  budget: integer("budget"), // whole rupees per order; null means no budget
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
