@@ -75,3 +75,13 @@ The address is open to anyone, because the tests send no password. A test custom
 ## Hosting
 
 The website runs on Vercel in Singapore, next to the Neon database, because each request asks the database several questions. Vercel runs many copies of the website, so nothing important is kept in memory. Carts, confirmation ids and login limits are all in the database.
+
+## Genie
+
+Genie is a language model that uses tools in a loop. It gets food data only through the same 8 MCP tools as any outside assistant. It runs in the same program as the MCP server, so its requests go straight to the server's code and need no token.
+
+- **A person must say yes.** After a preview, Genie cannot place an order until the user sends another message. The same is true for the second yes on a large order. This is code (`wait-for-yes.ts`), because a model can ignore its instructions.
+- **Asking or acting.** Genie asks one question only when the answer would change what it orders. Otherwise it acts and says what it assumed. This is in the instructions, because the worst result of a mistake is an unwanted suggestion.
+- **New allergies.** The server only knows saved allergens. If a user mentions a new one in the chat, Genie is told to ask them to save it first. This depends on the model.
+- **Memory.** Genie keeps nothing between messages. The last 20 messages are sent each time. The diet, allergens and cart come from the database.
+- **Limits.** Genie stops after 12 steps in one turn. The model is chosen by `GENIE_MODEL`.
