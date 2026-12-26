@@ -13,3 +13,17 @@ body {
   background: var(--color-background);
   color: var(--color-ink);
 }
+
+/* Shared by the sign in, sign up and profile forms. */
+@layer components {
+  .field {
+    @apply mt-1 block w-full rounded-md border border-ink/40 bg-surface px-3 py-2;
+  }
+  .button {
+    @apply inline-block cursor-pointer rounded-md bg-leaf px-4 py-2 font-semibold text-surface disabled:cursor-wait disabled:opacity-60;
+  }
+  .field:focus-visible,
+  .button:focus-visible {
+    @apply outline-2 outline-offset-2 outline-ink;
+  }
+}
