@@ -153,3 +153,54 @@ export const mcpTokens = pgTable("mcp_tokens", {
   tokenHash: text("token_hash").notNull().unique(), // never the token itself
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// A group order. The id is random and is part of the shared link.
+export const safeTables = pgTable("safe_tables", {
+  id: text("id").primaryKey(),
+  hostId: text("host_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  restaurantId: text("restaurant_id")
+    .notNull()
+    .references(() => restaurants.id),
+  orderId: text("order_id").references(() => orders.id, { onDelete: "set null" }),
+  orderedAt: timestamp("ordered_at", { withTimezone: true }), // set once, then nothing changes
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Friends need no account. The secret in their browser says who they are.
+export const tableGuests = pgTable(
+  "table_guests",
+  {
+    id: text("id").primaryKey(),
+    tableId: text("table_id")
+      .notNull()
+      .references(() => safeTables.id, { onDelete: "cascade" }),
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }), // only for the host
+    name: text("name").notNull(),
+    diet: diet("diet").notNull(),
+    allergens: text("allergens").array().notNull(),
+    secretHash: text("secret_hash").unique(), // never the secret itself
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("table_guests_table_id_idx").on(table.tableId)],
+);
+
+export const tableItems = pgTable(
+  "table_items",
+  {
+    id: text("id").primaryKey(),
+    tableId: text("table_id")
+      .notNull()
+      .references(() => safeTables.id, { onDelete: "cascade" }),
+    dishId: text("dish_id")
+      .notNull()
+      .references(() => dishes.id),
+    addedBy: text("added_by")
+      .notNull()
+      .references(() => tableGuests.id, { onDelete: "cascade" }),
+    shared: boolean("shared").notNull(), // for everyone, or only for addedBy
+    quantity: integer("quantity").notNull(),
+  },
+  (table) => [index("table_items_table_id_idx").on(table.tableId)],
+);
