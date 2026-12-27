@@ -96,3 +96,8 @@ A group order by shared link. The host starts it, and friends join without an ac
 - **The link** contains 18 random bytes. A friend is remembered by a secret in an `httpOnly` cookie, and we store only its hash.
 - **Privacy.** Someone with the link sees the restaurant and the names. Diets and allergens are sent only after they join, and the form says who will see theirs.
 - **Ordering.** Only the host can order. The table becomes an ordinary cart and uses the same code as any order, with the same confirmation id, second yes and locks. A new friend, dish or price cancels the confirmation.
+
+## Spelling and voice
+
+- **Spelling.** The server corrects small mistakes in a search, so every assistant benefits. A word is corrected only when its letters are nearly right, or when it sounds exactly the same as a known word. The answer says what we searched for. Safety checks run on the dishes found, as always.
+- **Voice** uses the browser's own speech features. What was heard goes in the message box for the user to check. It is never sent automatically, because a misheard word could become a yes to an order.

@@ -1,19 +1,43 @@
 // Shown while the chat is empty: order tickets hanging from a kitchen rail, and
 // kinds of food to tap. Tapping either sends a message to Genie.
 
+import type { Meal } from "@/core/meal-time";
 import { DishArt } from "./dish-art";
 
-const EXAMPLES = [
-  { title: "Feeling spicy", order: "Something spicy under ₹300" },
-  { title: "Quick lunch", order: "A light lunch in 35 minutes" },
-  { title: "For two", order: "Masala dosa for two" },
-];
+// Three ideas for each time of day.
+const EXAMPLES: Record<Meal, { title: string; order: string }[]> = {
+  breakfast: [
+    { title: "Light start", order: "Idli sambar for breakfast" },
+    { title: "Crispy", order: "One masala dosa, not too spicy" },
+    { title: "In a hurry", order: "The quickest breakfast under ₹250" },
+  ],
+  lunch: [
+    { title: "Feeling spicy", order: "Something spicy under ₹300" },
+    { title: "Quick lunch", order: "A light lunch in 35 minutes" },
+    { title: "For two", order: "Masala dosa for two" },
+  ],
+  snacks: [
+    { title: "Chaat time", order: "Pani puri for two" },
+    { title: "With chai", order: "Something crispy under ₹200" },
+    { title: "Sweet tooth", order: "Gulab jamun under ₹200" },
+  ],
+  dinner: [
+    { title: "Comfort food", order: "A filling dinner under ₹400" },
+    { title: "Biryani night", order: "Biryani for two" },
+    { title: "Easy on me", order: "A mild dinner, nothing spicy" },
+  ],
+  "late night": [
+    { title: "Midnight craving", order: "The quickest thing under ₹300" },
+    { title: "Something sweet", order: "A dessert under ₹200" },
+    { title: "Keep it light", order: "Something light and mild" },
+  ],
+};
 
 const KINDS = ["Dosa", "Biryani", "Paneer", "Noodles", "Chaat", "Desserts"];
 
-type Props = { userName: string; onPick: (order: string) => void };
+type Props = { userName: string; meal: Meal; onPick: (order: string) => void };
 
-export function ExampleOrders({ userName, onPick }: Props) {
+export function ExampleOrders({ userName, meal, onPick }: Props) {
   return (
     <div className="space-y-8 py-5">
       <div className="rounded-3xl bg-brand px-5 pt-7 pb-8 text-on-brand sm:px-8">
@@ -22,7 +46,7 @@ export function ExampleOrders({ userName, onPick }: Props) {
 
         <div className="mt-7 h-2.5 rounded-full bg-turmeric" aria-hidden />
         <ul className="grid gap-3 px-3 sm:grid-cols-3">
-          {EXAMPLES.map(({ title, order }) => (
+          {EXAMPLES[meal].map(({ title, order }) => (
             <li key={title}>
               <button
                 className="receipt flex h-full w-full flex-col px-4 pt-4 pb-7 text-left font-mono transition-transform hover:translate-y-1"

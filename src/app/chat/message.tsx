@@ -51,7 +51,7 @@ export function Message({ message, waiting, busy, onSay }: Props) {
   );
 }
 
-function textOf(message: UIMessage): string {
+export function textOf(message: UIMessage): string {
   return message.parts.map((part) => (part.type === "text" ? part.text : "")).join("").trim();
 }
 

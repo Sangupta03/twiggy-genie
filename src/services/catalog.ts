@@ -6,6 +6,7 @@ import { CITY_CENTRES } from "../core/cities";
 import { checkDish } from "../core/dish-rules";
 import { etaMinutes } from "../core/eta";
 import { matchesSearch, type SearchFilters } from "../core/search";
+import { correctSpelling } from "../core/spelling";
 import { db } from "../db/client";
 import { dishes, restaurants } from "../db/schema";
 import { ServiceError } from "./errors";
@@ -29,7 +30,7 @@ const restaurantColumns = {
 
 // Searches open restaurants in the user's city. Only safe dishes are offered,
 // and blocked ones are counted by reason so the user can be told why.
-export async function searchRestaurants(userId: string, filters: SearchFilters) {
+export async function searchRestaurants(userId: string, asked: SearchFilters) {
   const profile = await requireProfile(userId);
   const address = CITY_CENTRES[profile.city];
 
@@ -38,6 +39,14 @@ export async function searchRestaurants(userId: string, filters: SearchFilters) 
     .from(dishes)
     .innerJoin(restaurants, eq(dishes.restaurantId, restaurants.id))
     .where(eq(restaurants.city, profile.city));
+
+  // Restaurant names are left out of the known words, or "spicy" would become
+  // "Spice House". A search by restaurant name still works if spelled right.
+  const names = rows.flatMap(({ dish, restaurant }) => [dish.name, restaurant.cuisine]);
+  const typed = (asked.text ?? "").toLowerCase().trim();
+  const isRestaurant = rows.some(({ restaurant }) => typed && restaurant.name.toLowerCase().includes(typed));
+  const text = isRestaurant ? typed : correctSpelling(typed, names);
+  const filters = { ...asked, text };
 
   const blocked: Record<string, number> = {};
   const found = new Map<string, ReturnType<typeof newResult>>();
@@ -71,7 +80,14 @@ export async function searchRestaurants(userId: string, filters: SearchFilters) 
     result.dishes = result.dishes.sort((a, b) => b.rating - a.rating).slice(0, MAX_DISHES_EACH);
   }
 
-  return { city: profile.city, checkedDishes: rows.length, safeMatches: safeCount, blocked, restaurants: best };
+  return {
+    city: profile.city,
+    correctedTo: text === typed ? null : text,
+    checkedDishes: rows.length,
+    safeMatches: safeCount,
+    blocked,
+    restaurants: best,
+  };
 }
 
 // The full menu, with a safety verdict on every dish.

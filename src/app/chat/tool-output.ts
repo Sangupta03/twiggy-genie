@@ -16,6 +16,7 @@ export type Output = {
   isError?: boolean;
   content?: { text?: string }[];
   structuredContent?: {
+    corrected_to?: string | null;
     checked_dishes?: number;
     safe_matches?: number;
     blocked?: { reason: string; count: number }[];
@@ -38,7 +39,7 @@ export function describe(name: string, output: Output): string {
   const answer = output.structuredContent ?? {};
   switch (name) {
     case "search_restaurants":
-      return `Checked ${answer.checked_dishes} dishes, ${answer.safe_matches} match`;
+      return `Checked ${answer.checked_dishes} dishes${answer.corrected_to ? ` for "${answer.corrected_to}"` : ""}, ${answer.safe_matches} match`;
     case "get_menu":
       return `Read the menu of ${answer.restaurant?.name}`;
     case "add_to_cart":

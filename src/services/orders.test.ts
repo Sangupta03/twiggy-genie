@@ -214,3 +214,23 @@ describe("tracking and cancelling", () => {
     expect(order.cancelledAt).toBeNull();
   });
 });
+
+describe("spelling mistakes", () => {
+  test("a small mistake still finds the dish, and says what we searched for", async () => {
+    const result = await searchRestaurants("asha", { text: "dossa" });
+    expect(result.correctedTo).toBe("dosa");
+    expect(result.safeMatches).toBe(3);
+  });
+
+  test("a corrected search still blocks unsafe dishes", async () => {
+    const result = await searchRestaurants("asha", { text: "peenut dossa" });
+    expect(result.correctedTo).toBe("peanut dosa");
+    expect(result.safeMatches).toBe(0);
+    expect(result.blocked["Lists peanuts, which you avoid"]).toBe(1);
+  });
+
+  test("a correct search and a restaurant name are left alone", async () => {
+    expect((await searchRestaurants("asha", { text: "Dosa" })).correctedTo).toBeNull();
+    expect((await searchRestaurants("asha", { text: "test kitchen" })).correctedTo).toBeNull();
+  });
+});

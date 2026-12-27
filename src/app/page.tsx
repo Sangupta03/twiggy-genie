@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/auth/session";
+import { mealNow } from "@/core/meal-time";
 import { getProfile } from "@/services/profile";
 import { AppShell } from "./app-shell";
 import { Chat } from "./chat/chat";
@@ -18,7 +19,7 @@ export default async function Home() {
 
   return (
     <AppShell current="/" userName={user.name} rules={describeProfile(profile)}>
-      <Chat userName={user.name.split(" ")[0]} />
+      <Chat userName={user.name.split(" ")[0]} meal={mealNow()} />
     </AppShell>
   );
 }

@@ -86,6 +86,7 @@ const orderState = z.enum([
 export const outputs = {
   search: z.object({
     city: z.string(),
+    corrected_to: z.string().nullable().describe("The spelling we searched for, when the query had a mistake"),
     checked_dishes: z.number(),
     safe_matches: z.number(),
     blocked: z.array(z.object({ reason: z.string(), count: z.number() })),

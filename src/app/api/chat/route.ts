@@ -34,6 +34,7 @@ export async function POST(request: Request) {
       agent: await createGenie(await requireProfile(user.id)),
       uiMessages,
       abortSignal: request.signal,
+      timeout: 50_000, // stop before Vercel does, so the user sees a clear message
       onError: (error) => {
         console.error(error);
         return "Genie had a problem. Please try again.";
