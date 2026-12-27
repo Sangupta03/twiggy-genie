@@ -86,3 +86,13 @@ Genie is a language model that uses tools in a loop. It gets food data only thro
 - **Memory.** Genie keeps nothing between messages. The last 20 messages are sent each time. The diet, allergens and cart come from the database.
 - **Limits.** Genie stops after 12 steps in one turn. The model is chosen by `GENIE_MODEL`.
 - **Taste.** Genie knows a user's usual dishes, cuisine and spice level. They are worked out from past orders each time, so nothing extra is stored. A habit needs two separate orders, and cancelled orders do not count. Taste only helps Genie choose. It never skips a safety check.
+
+## Safe Table
+
+A group order by shared link. The host starts it, and friends join without an account.
+
+- **Whose rules.** A personal dish is checked against the person eating it. A shared dish is checked against everyone. When a personal dish lists something a friend avoids, we warn but do not block.
+- **Never saved.** Safety is worked out on every read. A friend who joins late can turn an earlier shared dish unsafe, and the order is then blocked until people decide.
+- **The link** contains 18 random bytes. A friend is remembered by a secret in an `httpOnly` cookie, and we store only its hash.
+- **Privacy.** Someone with the link sees the restaurant and the names. Diets and allergens are sent only after they join, and the form says who will see theirs.
+- **Ordering.** Only the host can order. The table becomes an ordinary cart and uses the same code as any order, with the same confirmation id, second yes and locks. A new friend, dish or price cancels the confirmation.
