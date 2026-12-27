@@ -23,6 +23,7 @@ export type Output = {
     restaurant?: { name: string };
     cart?: { total: number; items: { quantity: number }[] } | null;
     status?: string;
+    order_id?: string;
     state?: string;
   };
 };

@@ -3,6 +3,7 @@
 import { getToolName, isToolUIPart, type UIMessage } from "ai";
 import { Check } from "lucide-react";
 import { DishCards } from "./dish-cards";
+import { OrderTracker } from "./order-tracker";
 import { ToolLine } from "./tool-line";
 import type { Output } from "./tool-output";
 
@@ -27,6 +28,7 @@ export function Message({ message, waiting, busy, onSay }: Props) {
   const found = results.findLast(({ name }) => name === "search_restaurants")?.answer.restaurants ?? [];
   // Once an order is prepared, the choices are only in the way.
   const showDishes = found.length > 0 && !results.some(({ name }) => name === "preview_order");
+  const placed = results.find(({ answer }) => answer.status === "placed")?.answer.order_id;
   const last = results.at(-1);
   const needsYes = last?.name === "preview_order" || last?.answer.status === "needs_reconfirmation";
 
@@ -38,6 +40,7 @@ export function Message({ message, waiting, busy, onSay }: Props) {
       </div>
       {showDishes && <DishCards restaurants={found} disabled={busy} onPick={onSay} />}
       {textOf(message) && <p className="card w-fit max-w-prose rounded-tl-md px-5 py-4 leading-relaxed whitespace-pre-wrap">{textOf(message)}</p>}
+      {placed && <OrderTracker orderId={placed} />}
       {waiting && needsYes && (
         <div className="flex flex-wrap gap-3">
           <button className="button" onClick={() => onSay("Yes, place it")}><Check className="size-5" aria-hidden />Yes, place it</button>
