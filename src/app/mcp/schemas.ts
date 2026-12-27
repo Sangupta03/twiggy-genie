@@ -9,6 +9,8 @@ const spice = z.number().int().min(0).max(5);
 export const inputs = {
   search: z.object({
     query: z.string().max(100).optional().describe("Words from a dish, cuisine or restaurant name, such as 'paneer biryani'. Leave out diets, allergens, meals and tastes: results already fit the user's diet and allergens. Leave empty to see everything"),
+    cuisine: z.string().max(50).optional().describe("One of: Biryani, Chinese, Desserts, Healthy, North Indian, Seafood, South Indian, Street Food"),
+    veg_only: z.boolean().optional().describe("Only dishes marked veg. Not needed for veg or jain users, whose results are already limited"),
     max_price: z.number().positive().optional().describe("Highest price of one dish, in rupees"),
     max_eta_minutes: z.number().positive().optional().describe("Longest delivery time, in minutes"),
     min_spice: spice.optional().describe("0 is not spicy, 5 is very spicy"),

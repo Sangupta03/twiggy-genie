@@ -3,12 +3,14 @@
 export type PastItem = {
   orderId: string;
   dishName: string;
+  restaurantName: string;
   cuisine: string;
   spiceLevel: number; // 0 to 5
 };
 
 export type Taste = {
   usualDishes: string[]; // the most ordered first
+  usualRestaurant: string | null;
   usualCuisine: string | null;
   usualSpice: "mild" | "medium" | "hot" | null;
 };
@@ -19,6 +21,7 @@ const MAX_DISHES = 3;
 export function findTaste(items: PastItem[]): Taste {
   return {
     usualDishes: habits(items, (item) => withoutSize(item.dishName)).slice(0, MAX_DISHES),
+    usualRestaurant: habits(items, (item) => item.restaurantName)[0] ?? null,
     usualCuisine: habits(items, (item) => item.cuisine)[0] ?? null,
     usualSpice: averageSpice(items),
   };

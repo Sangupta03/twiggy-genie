@@ -2,22 +2,23 @@ import { expect, test } from "vitest";
 import { findTaste, type PastItem } from "./taste";
 
 const item = (orderId: string, dishName: string, spiceLevel = 2, cuisine = "South Indian"): PastItem => ({
-  orderId, dishName, spiceLevel, cuisine,
+  orderId, dishName, spiceLevel, cuisine, restaurantName: "Dosa Cafe 21",
 });
 
 test("knows nothing about a new user", () => {
-  expect(findTaste([])).toEqual({ usualDishes: [], usualCuisine: null, usualSpice: null });
+  expect(findTaste([])).toEqual({ usualDishes: [], usualRestaurant: null, usualCuisine: null, usualSpice: null });
 });
 
 test("one order is not a habit", () => {
   const taste = findTaste([item("1", "Masala Dosa"), item("1", "Masala Dosa (Large)")]);
-  expect(taste).toEqual({ usualDishes: [], usualCuisine: null, usualSpice: null });
+  expect(taste).toEqual({ usualDishes: [], usualRestaurant: null, usualCuisine: null, usualSpice: null });
 });
 
 test("two orders are, whatever the size", () => {
   const taste = findTaste([item("1", "Masala Dosa (Large)"), item("2", "Masala Dosa")]);
   expect(taste.usualDishes).toEqual(["Masala Dosa"]);
   expect(taste.usualCuisine).toBe("South Indian");
+  expect(taste.usualRestaurant).toBe("Dosa Cafe 21");
 });
 
 test("puts the most ordered dish first and keeps three", () => {

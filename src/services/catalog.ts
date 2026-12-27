@@ -46,7 +46,8 @@ export async function searchRestaurants(userId: string, asked: SearchFilters) {
   // Restaurant names are left out of the known words, or "spicy" would become
   // "Spice House". A search by restaurant name still works if spelled right.
   const text = isRestaurant ? typed : correctSpelling(typed, foodNames);
-  const filters = { ...asked, text, isFood: isAboutFood(text, foodNames) };
+  const cuisine = asked.cuisine && correctSpelling(asked.cuisine, foodNames);
+  const filters = { ...asked, text, cuisine, isFood: isAboutFood(text, foodNames) };
 
   const blocked: Record<string, number> = {};
   const found = new Map<string, ReturnType<typeof newResult>>();

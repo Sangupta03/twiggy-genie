@@ -2,6 +2,8 @@
 
 export type SearchFilters = {
   text?: string; // words from the dish, restaurant or cuisine name
+  cuisine?: string;
+  vegOnly?: boolean; // for people who eat everything, but not today
   maxPrice?: number;
   maxEtaMinutes?: number;
   minSpice?: number;
@@ -16,6 +18,7 @@ export type SearchableDish = {
   name: string;
   restaurantName: string;
   cuisine: string;
+  vegType: "veg" | "egg" | "nonveg" | null;
   price: number;
   etaMinutes: number;
   spiceLevel: number;
@@ -25,6 +28,8 @@ export type SearchableDish = {
 export function matchesSearch(dish: SearchableDish, filters: SearchFilters): boolean {
   return (
     matchesText(dish, filters.text ?? "", filters.isFood ?? false) &&
+    (!filters.cuisine || dish.cuisine.toLowerCase() === filters.cuisine.toLowerCase().trim()) &&
+    (!filters.vegOnly || dish.vegType === "veg") &&
     dish.price <= (filters.maxPrice ?? Infinity) &&
     dish.etaMinutes <= (filters.maxEtaMinutes ?? Infinity) &&
     dish.spiceLevel >= (filters.minSpice ?? 0) &&

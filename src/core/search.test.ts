@@ -5,6 +5,7 @@ const dish = {
   name: "Paneer Biryani (Large)",
   restaurantName: "Royal Corner 4",
   cuisine: "North Indian",
+  vegType: "veg" as const,
   price: 300,
   etaMinutes: 30,
   spiceLevel: 3,
@@ -17,6 +18,9 @@ test.each<[SearchFilters, boolean]>([
   [{ text: "ROYAL" }, true],
   [{ text: "north indian" }, true],
   [{ text: "paneer dosa" }, false],
+  [{ cuisine: "north indian" }, true],
+  [{ cuisine: "Chinese" }, false],
+  [{ vegOnly: true }, true],
   [{ maxPrice: 300 }, true],
   [{ maxPrice: 299 }, false],
   [{ maxEtaMinutes: 30 }, true],
@@ -40,3 +44,8 @@ test.each([["dosa", true], ["paneer biryanis", true], ["dosa cafe", false], ["ro
     expect(isAboutFood(text, ["Masala Dosa", "Paneer Biryani", "Street Food"])).toBe(expected);
   },
 );
+
+test.each(["egg", "nonveg", null] as const)("vegOnly leaves out %s dishes", (vegType) => {
+  expect(matchesSearch({ ...dish, vegType }, { vegOnly: true })).toBe(false);
+  expect(matchesSearch({ ...dish, vegType }, {})).toBe(true);
+});

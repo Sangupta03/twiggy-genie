@@ -13,6 +13,7 @@ export async function getTaste(userId: string) {
     .select({
       orderId: orders.id,
       dishName: orderItems.name,
+      restaurantName: restaurants.name,
       cuisine: restaurants.cuisine,
       spiceLevel: dishes.spiceLevel,
     })

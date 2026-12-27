@@ -28,6 +28,8 @@ export function registerTools(server: McpServer) {
       runTool(ctx, outputs.search, async (userId) => {
         const result = await searchRestaurants(userId, {
           text: args.query,
+          cuisine: args.cuisine,
+          vegOnly: args.veg_only,
           maxPrice: args.max_price,
           maxEtaMinutes: args.max_eta_minutes,
           minSpice: args.min_spice,

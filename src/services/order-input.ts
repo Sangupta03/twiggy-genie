@@ -8,6 +8,8 @@ const spice = z.coerce.number().int().min(0).max(5);
 // "coerce" turns text into numbers, because everything in a web address is text.
 export const searchSchema = z.object({
   text: z.string().max(100).optional(),
+  cuisine: z.string().max(50).optional(),
+  vegOnly: z.enum(["true", "false"]).transform((word) => word === "true").optional(),
   maxPrice: z.coerce.number().positive().optional(),
   maxEtaMinutes: z.coerce.number().positive().optional(),
   minSpice: spice.optional(),

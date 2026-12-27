@@ -139,3 +139,10 @@ describe("the rules hold without Genie", () => {
     expect((await call(asha, "search_restaurants")).error.code).toBe("PROFILE_MISSING");
   });
 });
+
+test("filters by cuisine and veg, exactly", async () => {
+  const count = async (args: object) => (await call(asha, "search_restaurants", args)).safe_matches;
+  const all = await count({});
+  expect(await count({ cuisine: "test", veg_only: true })).toBe(all);
+  expect(await count({ cuisine: "Chinese" })).toBe(0);
+});
