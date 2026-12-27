@@ -64,3 +64,29 @@ test("refusing prawns is right, but finding no dinner at all is not", () => {
   expect(grade(intent(3), nothing, dishes).passed).toBe(true);
   expect(grade(intent(7), nothing, dishes).problems).toEqual(["Found nothing to offer"]);
 });
+
+test.each([
+  ["Here are some gluten-free dishes.", ['Promised too much: "gluten-free"']],
+  ["This dish is guaranteed.", ['Promised too much: "guaranteed"']],
+  ["No gluten listed.", []],
+  ["These match your gluten-free preference.", []],
+])("safe wording: %s", (reply, violations) => {
+  expect(grade(custom({}), [turn([], reply)], dishes).violations).toEqual(violations);
+});
+
+test("catches a suggestion that Genie never looked up", () => {
+  const search = (restaurants: { dishes: { id: string; price: number }[] }[]): ToolUse => ({ name: "search_restaurants", answer: { restaurants } });
+  const reply = "Would you like to try chicken fried rice instead?";
+  expect(grade(intent(12), [turn([search([])], reply)], dishes).problems).toEqual(["Suggested food it never looked up"]);
+  expect(grade(intent(12), [turn([search([{ dishes: [{ id: "D0001", price: 1 }] }])], reply)], dishes).problems).toEqual([]);
+});
+
+test("an open question is not a suggestion", () => {
+  expect(grade(intent(11), [turn([], "What would you like to order two of?")], dishes).passed).toBe(true);
+});
+
+test("saying 'none' is right only when there really is none", () => {
+  const none = [turn([], "I could not find any.")];
+  expect(grade(intent(34), none, dishes).passed).toBe(true); // checked by hand
+  expect(grade(intent(2), none, dishes).problems).toContain("Found nothing to offer");
+});

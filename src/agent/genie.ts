@@ -21,7 +21,7 @@ export async function createGenie(profile: SavedProfile, model: LanguageModel = 
   });
 }
 
-function chooseModel() {
+export function chooseModel() {
   return google(process.env.GENIE_MODEL || DEFAULT_MODEL);
 }
 

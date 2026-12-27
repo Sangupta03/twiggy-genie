@@ -12,6 +12,7 @@
     "try:rules": "tsx scripts/try-rules.ts",
     "try:mcp": "tsx scripts/try-mcp.ts",
     "chat": "tsx --env-file=.env.local scripts/chat.ts",
+    "eval": "tsx --env-file=.env.local evals/run.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
