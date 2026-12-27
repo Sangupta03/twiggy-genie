@@ -1,15 +1,13 @@
 "use client";
 
-// Follows one order until it arrives. It asks our server again and again,
-// which is called polling. The server works out the state from the time.
+// Follows one order until it arrives. The server pushes every change to us
+// (Server-Sent Events), so the page never has to ask.
 
 import { Bike, ChefHat, CircleX, ClipboardCheck, House, ReceiptText, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { OrderState } from "@/core/order-state";
 import type { Receipt } from "@/core/types";
 import { SafetyReceipt } from "./safety-receipt";
-
-const ASK_EVERY = 5000; // milliseconds
 
 type Order = {
   state: OrderState;
@@ -34,22 +32,24 @@ export function OrderTracker({ orderId }: { orderId: string }) {
   const finished = order?.state === "DELIVERED" || order?.state === "CANCELLED";
 
   useEffect(() => {
-    if (finished) return; // nothing more will change, so stop asking
+    if (finished) return; // nothing more will change, so hang up
 
-    async function ask() {
-      try {
-        const response = await fetch(`/api/orders/${orderId}`);
-        if (!response.ok) throw new Error();
-        setOrder(await response.json());
-        setProblem("");
-      } catch {
-        setProblem("We lost touch with your order. Trying again.");
+    const line = new EventSource(`/api/orders/${orderId}/stream`);
+    let failures = 0;
+    line.onmessage = (event) => {
+      failures = 0;
+      setOrder(JSON.parse(event.data));
+      setProblem("");
+    };
+    // The server ends each call after a while, and the browser calls back by
+    // itself, So one interruption is normal, but several in a row are not
+    line.onerror = () => {
+      failures += 1;
+      if (failures >= 3 || line.readyState === EventSource.CLOSED) {
+        setProblem("We lost touch with your order. Reload the page to try again.");
       }
-    }
-
-    ask();
-    const timer = setInterval(ask, ASK_EVERY);
-    return () => clearInterval(timer);
+    };
+    return () => line.close();
   }, [orderId, finished]);
 
   async function cancel() {
