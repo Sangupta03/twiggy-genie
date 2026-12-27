@@ -105,3 +105,7 @@ A group order by shared link. The host starts it, and friends join without an ac
 ## Live tracking
 
 The server pushes order changes to the browser with Server-Sent Events. We only need to talk in one direction, so a WebSocket would add nothing. The server looks at the order every 2 seconds and sends a message only when the state or the minutes change. It ends each connection after 50 seconds, before the host does, and the browser reconnects by itself.
+
+## Demo accounts
+
+"Try a demo" signs the visitor up with a random email and password and fills in a profile. Each visitor gets their own account, so carts and orders never mix. It uses the ordinary sign up, with its limit on repeated attempts.
