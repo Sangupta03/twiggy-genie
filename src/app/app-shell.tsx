@@ -1,7 +1,7 @@
 // The frame around every signed-in page: a side menu on computers, and a top
 // bar on phones.
 
-import { Leaf, MapPin, Plug, ReceiptText, ShieldBan, UserRound, UtensilsCrossed, Wallet } from "lucide-react";
+import { Leaf, MapPin, Plug, ReceiptText, ShieldBan, UserRound, Users, UtensilsCrossed, Wallet } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Brand } from "./brand";
@@ -11,6 +11,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 const PAGES = [
   { href: "/", label: "Order food", Icon: UtensilsCrossed },
+  { href: "/table", label: "Safe Table", Icon: Users },
   { href: "/orders", label: "My orders", Icon: ReceiptText },
   { href: "/profile", label: "My profile", Icon: UserRound },
   { href: "/connect", label: "Connect an AI", Icon: Plug },
@@ -24,7 +25,7 @@ const RULE_ICONS = {
 };
 
 type Props = {
-  current: "/" | "/orders" | "/profile" | "/connect";
+  current: "/" | "/table" | "/orders" | "/profile" | "/connect";
   userName: string;
   rules: Rule[]; // empty until the profile is saved
   children: ReactNode;

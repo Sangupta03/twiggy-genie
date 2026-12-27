@@ -28,8 +28,8 @@ export function SafetyReceipt({ receipt }: { receipt: Receipt }) {
         <div key={section.id} className="mt-3">
           <h3 className="font-semibold">{section.title}</h3>
           <ul>
-            {section.checks.map((check) => (
-              <CheckLine key={check.message} check={check} position={all.indexOf(check)} />
+            {section.checks.map((check, i) => (
+              <CheckLine key={i} check={check} position={all.indexOf(check)} />
             ))}
           </ul>
         </div>
