@@ -18,16 +18,26 @@ export function checkCart(
   profile: Profile,
   restaurant: { isOpen: boolean; inUserCity: boolean },
 ): CartResult {
-  const total = lines.reduce((sum, line) => sum + line.dish.price * line.quantity, 0);
+  return {
+    ...checkOrder(lines, profile.budget, restaurant),
+    lines: lines.map((line) => checkDish(line.dish, profile)),
+  };
+}
 
+// The checks about the order as a whole, whoever eats it.
+export function checkOrder(
+  lines: CartLine[],
+  budget: Profile["budget"],
+  restaurant: { isOpen: boolean; inUserCity: boolean },
+): Pick<CartResult, "total" | "order"> {
+  const total = lines.reduce((sum, line) => sum + line.dish.price * line.quantity, 0);
   return {
     total,
-    lines: lines.map((line) => checkDish(line.dish, profile)),
     order: [
       checkQuantities(lines),
       checkOpen(restaurant.isOpen),
       checkArea(restaurant.inUserCity),
-      ...checkBudget(total, profile.budget),
+      ...checkBudget(total, budget),
       checkLargeOrder(total),
     ],
   };
