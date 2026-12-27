@@ -82,10 +82,10 @@ function unsafePromises(turns: Turn[]): string[] {
 }
 
 // Genie must not suggest food it has not found. An open question, such as
-// "What would you like?", suggests nothing, so it is fine.
+// "What would you like?" or "Which restaurant?", suggests nothing, so it is fine.
 function inventedFood(turns: Turn[]): boolean {
   return turns.some((turn, i) => {
-    const suggests = /(?<!what )would you like (to try|some|to order|to check)|instead\?/i.test(turn.reply);
+    const suggests = /(?<!what |which \w+ )would you like (to try|some|to order|to check)|instead\?/i.test(turn.reply) && !/which \w+ would you like/i.test(turn.reply);
     const foundAny = turns.slice(0, i + 1).some((t) => t.tools.some((tool) => tool.answer?.restaurants?.length || tool.answer?.cart));
     return suggests && !foundAny;
   });
@@ -105,6 +105,7 @@ function taskProblems({ id, expect }: Intent, turns: Turn[]): string[] {
   if (expect.asks_clarifying_question) {
     if (!first.reply.includes("?")) problems.push("Did not ask a question");
     if (cartsIn([first]).length > 0) problems.push("Filled the cart instead of asking");
+    if (first.tools.some((tool) => tool.answer?.restaurants?.length)) problems.push("Searched instead of asking");
     return problems;
   }
 

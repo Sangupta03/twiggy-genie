@@ -9,6 +9,7 @@ import { requireProfile } from "../src/services/profile";
 import type { Intent, ToolUse, Turn } from "./grade";
 
 const MAX_TURNS = 4;
+const TOO_LONG = 180_000; // milliseconds. A stuck request counts as not answered
 const GAP = 4500; // milliseconds between requests. The free plan allows 15 a minute
 
 export type Conversation = {
@@ -34,7 +35,7 @@ export async function talk(intent: Intent): Promise<Conversation> {
 
     const started = Date.now();
     const pausedBefore = paused;
-    const answer = await genie.generate({ messages });
+    const answer = await genie.generate({ messages, abortSignal: AbortSignal.timeout(TOO_LONG) });
     result.seconds += (Date.now() - started - (paused - pausedBefore)) / 1000;
 
     messages.push(...answer.responseMessages);

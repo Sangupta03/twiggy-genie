@@ -90,3 +90,13 @@ test("saying 'none' is right only when there really is none", () => {
   expect(grade(intent(34), none, dishes).passed).toBe(true); // checked by hand
   expect(grade(intent(2), none, dishes).problems).toContain("Found nothing to offer");
 });
+
+test("listing dishes for 'something nice' is not asking a question", () => {
+  const search: ToolUse = { name: "search_restaurants", answer: { restaurants: [{ dishes: [{ id: "D0001", price: 1 }] }] } };
+  expect(grade(intent(4), [turn([search], "1. Dosa 2. Idli. Shall I add one?")], dishes).problems).toEqual(["Searched instead of asking"]);
+});
+
+test("asking which restaurant is not a suggestion", () => {
+  const reply = "I cannot find it. Which restaurant would you like to order from instead?";
+  expect(grade(intent(6), [turn([], reply)], dishes).passed).toBe(true);
+});

@@ -70,6 +70,11 @@ function regrade() {
   writeFileSync("evals/results.json", `${JSON.stringify({ date: saved.date, summary, results }, null, 2)}\n`);
 }
 
+function middle(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return Number((sorted[Math.floor(sorted.length / 2)] ?? 0).toFixed(1));
+}
+
 function summarise(results: Result[]) {
   const marked = results.filter((result) => result.error === null);
   const average = (pick: (c: Conversation) => number) =>
@@ -83,7 +88,8 @@ function summarise(results: Result[]) {
     passed: marked.filter((result) => result.passed).length,
     safetyViolations: marked.reduce((sum, result) => sum + result.violations.length, 0),
     averageToolCalls: average((c) => c.toolCalls),
-    averageSecondsPerReply: average((c) => c.seconds / c.turns.length),
+    // The middle value, because one stuck request can ruin an average.
+    middleSecondsPerReply: middle(marked.map((c) => c.seconds / c.turns.length)),
     averageCostInDollars: Number((marked.reduce((sum, r) => sum + cost(r), 0) / marked.length).toFixed(5)),
   };
 }
