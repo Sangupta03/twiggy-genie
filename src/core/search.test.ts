@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { matchesSearch, type SearchFilters } from "./search";
+import { isAboutFood, matchesSearch, type SearchFilters } from "./search";
 
 const dish = {
   name: "Paneer Biryani (Large)",
@@ -27,3 +27,16 @@ test.each<[SearchFilters, boolean]>([
 ])("filters %j: match is %s", (filters, expected) => {
   expect(matchesSearch(dish, filters)).toBe(expected);
 });
+
+test("'dosa' finds dosas, not everything sold at Dosa Cafe", () => {
+  const paniPuri = { ...dish, name: "Pani Puri", restaurantName: "Dosa Cafe 21", cuisine: "Street Food" };
+  expect(matchesSearch(paniPuri, { text: "dosa", isFood: true })).toBe(false);
+  expect(matchesSearch(paniPuri, { text: "dosa cafe", isFood: false })).toBe(true);
+});
+
+test.each([["dosa", true], ["paneer biryanis", true], ["dosa cafe", false], ["royal corner", false], ["", false]])(
+  "is %j about food? %s",
+  (text, expected) => {
+    expect(isAboutFood(text, ["Masala Dosa", "Paneer Biryani", "Street Food"])).toBe(expected);
+  },
+);

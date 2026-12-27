@@ -1,11 +1,11 @@
 // Search and menus. Restaurant descriptions are never read here, because some
 // contain hidden commands meant for the AI.
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { CITY_CENTRES } from "../core/cities";
 import { checkDish } from "../core/dish-rules";
 import { etaMinutes } from "../core/eta";
-import { matchesSearch, type SearchFilters } from "../core/search";
+import { isAboutFood, matchesSearch, type SearchFilters } from "../core/search";
 import { correctSpelling } from "../core/spelling";
 import { db } from "../db/client";
 import { dishes, restaurants } from "../db/schema";
@@ -40,13 +40,13 @@ export async function searchRestaurants(userId: string, asked: SearchFilters) {
     .innerJoin(restaurants, eq(dishes.restaurantId, restaurants.id))
     .where(eq(restaurants.city, profile.city));
 
-  // Restaurant names are left out of the known words, or "spicy" would become
-  // "Spice House". A search by restaurant name still works if spelled right.
-  const names = rows.flatMap(({ dish, restaurant }) => [dish.name, restaurant.cuisine]);
+  const foodNames = await listFoodNames();
   const typed = (asked.text ?? "").toLowerCase().trim();
   const isRestaurant = rows.some(({ restaurant }) => typed && restaurant.name.toLowerCase().includes(typed));
-  const text = isRestaurant ? typed : correctSpelling(typed, names);
-  const filters = { ...asked, text };
+  // Restaurant names are left out of the known words, or "spicy" would become
+  // "Spice House". A search by restaurant name still works if spelled right.
+  const text = isRestaurant ? typed : correctSpelling(typed, foodNames);
+  const filters = { ...asked, text, isFood: isAboutFood(text, foodNames) };
 
   const blocked: Record<string, number> = {};
   const found = new Map<string, ReturnType<typeof newResult>>();
@@ -88,6 +88,26 @@ export async function searchRestaurants(userId: string, asked: SearchFilters) {
     blocked,
     restaurants: best,
   };
+}
+
+// Every kind of food in all six cities. Someone in Delhi may ask for a dosa,
+// and we should know the word even if nobody there sells one.
+async function listFoodNames(): Promise<string[]> {
+  const names = await db.selectDistinct({ name: dishes.name }).from(dishes);
+  const cuisines = await db.selectDistinct({ name: restaurants.cuisine }).from(restaurants);
+  return [...names, ...cuisines].map((row) => row.name);
+}
+
+// What this user could really order now. Used to suggest only things that exist.
+export async function listSafeDishNames(userId: string): Promise<string[]> {
+  const profile = await requireProfile(userId);
+  const rows = await db
+    .select({ dish: dishes })
+    .from(dishes)
+    .innerJoin(restaurants, eq(dishes.restaurantId, restaurants.id))
+    .where(and(eq(restaurants.city, profile.city), eq(restaurants.isOpen, true)));
+  const safe = rows.filter(({ dish }) => checkDish(dish, profile).every((check) => check.status !== "block"));
+  return [...new Set(safe.map(({ dish }) => dish.name))];
 }
 
 // The full menu, with a safety verdict on every dish.
