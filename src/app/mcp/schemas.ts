@@ -8,7 +8,7 @@ const spice = z.number().int().min(0).max(5);
 
 export const inputs = {
   search: z.object({
-    query: z.string().max(100).optional().describe("Words from a dish, cuisine or restaurant name, such as 'paneer biryani'"),
+    query: z.string().max(100).optional().describe("Words from a dish, cuisine or restaurant name, such as 'paneer biryani'. Leave out diets, allergens, meals and tastes: results already fit the user's diet and allergens. Leave empty to see everything"),
     max_price: z.number().positive().optional().describe("Highest price of one dish, in rupees"),
     max_eta_minutes: z.number().positive().optional().describe("Longest delivery time, in minutes"),
     min_spice: spice.optional().describe("0 is not spicy, 5 is very spicy"),
@@ -22,7 +22,7 @@ export const inputs = {
     mode: z
       .enum(["add", "set"])
       .default("add")
-      .describe("'add' adds to what is in the cart. 'set' makes this the exact quantity, and 0 removes the dish"),
+      .describe("'add' adds to what is in the cart. 'set' changes a dish that is already in the cart to this exact quantity, and 0 removes it"),
   }),
   none: z.object({}),
   place: z.object({
