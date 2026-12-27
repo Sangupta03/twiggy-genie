@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyRound } from "lucide-react";
 import { useState } from "react";
 
 export function TokenButton() {
@@ -22,8 +23,14 @@ export function TokenButton() {
   }
 
   return (
-    <div className="mt-6 space-y-4">
-      <p>Creating a new token stops the old one from working.</p>
+    <div className="card mt-8 space-y-5 p-6">
+      <div className="flex items-center gap-4">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-turmeric-soft"><KeyRound className="size-6" aria-hidden /></span>
+        <div>
+          <h2 className="text-lg font-semibold">Your token</h2>
+          <p className="text-muted">It lets an assistant order as you, so treat it like a password. A new one stops the old one.</p>
+        </div>
+      </div>
       <button className="button" onClick={create} disabled={busy}>
         {busy ? "Creating" : "Create token"}
       </button>

@@ -1,63 +1,84 @@
 "use client";
 
-// The conversation with Genie.
+// The conversation with Genie, with the cart beside it.
 
 import { useChat } from "@ai-sdk/react";
 import { isToolUIPart } from "ai";
-import { useState, type FormEvent } from "react";
+import { ArrowUp } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CartPanel } from "./cart-panel";
-import { ToolLine } from "./tool-line";
+import { ExampleOrders } from "./example-orders";
+import { Message } from "./message";
 
-export function Chat() {
+export function Chat({ userName }: { userName: string }) {
   const { messages, sendMessage, status, error } = useChat(); // talks to /api/chat
   const [draft, setDraft] = useState("");
+  const end = useRef<HTMLDivElement>(null);
   const busy = status === "submitted" || status === "streaming";
-  const toolsDone = messages
-  .flatMap((message) => message.parts)
-  .filter((part) => isToolUIPart(part) && part.state === "output-available").length;
 
-  function send(event: FormEvent) {
-    event.preventDefault();
-    if (busy || !draft.trim()) return;
-    sendMessage({ text: draft });
+  // Goes up each time a tool finishes, which tells the cart to refresh.
+  const toolsDone = messages
+    .flatMap((message) => message.parts)
+    .filter((part) => isToolUIPart(part) && part.state === "output-available").length;
+
+  // Keep the newest words in view.
+  useEffect(() => {
+    if (messages.length > 0) end.current?.scrollIntoView({ block: "end" });
+  }, [messages]);
+
+  function say(text: string) {
+    if (busy || !text.trim()) return;
+    sendMessage({ text });
     setDraft("");
   }
 
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    say(draft);
+  }
+
   return (
-    <div className="mx-auto grid max-w-6xl gap-6 p-4 pb-24 lg:grid-cols-[1fr_22rem]">
-    <section>
-      <ol className="space-y-4">
-        {messages.map((message) => (
-          <li key={message.id} className={message.role === "user" ? "text-right" : ""}>
-            <span className="sr-only">{message.role === "user" ? "You said:" : "Genie said:"}</span>
-            {message.parts.map((part, i) =>
-              part.type === "text" ? (
-                <p key={i} className="inline-block whitespace-pre-wrap rounded-md bg-surface px-4 py-2 text-left">
-                  {part.text}
-                </p>
-              ) : isToolUIPart(part) ? <ToolLine key={i} part={part} /> : null,
+    <div className="grid min-h-0 grow grid-rows-[1fr_auto] lg:grid-cols-[1fr_22rem] lg:grid-rows-1">
+      <section aria-label="Chat with Genie" className="flex min-h-0 min-w-0 flex-col">
+        <div className="min-h-0 grow overflow-y-auto px-4 lg:px-8">
+          <div className="mx-auto max-w-4xl">
+            {messages.length === 0 ? (
+              <ExampleOrders userName={userName} onPick={say} />
+            ) : (
+              <ol className="space-y-6 py-6">
+                {messages.map((message, i) => (
+                  <Message
+                    key={message.id}
+                    message={message}
+                    waiting={!busy && i === messages.length - 1}
+                    busy={busy}
+                    onSay={say}
+                  />
+                ))}
+              </ol>
             )}
-          </li>
-        ))}
-      </ol>
+            {status === "submitted" && <p role="status" className="pb-6 text-muted">Genie is thinking</p>}
+            {error && <p role="alert" className="mb-6 rounded-xl bg-chilli-soft px-4 py-3 text-chilli">Genie had a problem. Please try again.</p>}
+            <div ref={end} />
+          </div>
+        </div>
 
-      {status === "submitted" && <p role="status" className="mt-4">Genie is thinking</p>}
-      {error && <p role="alert" className="mt-4 text-chilli">Genie had a problem. Please try again.</p>}
-
-      <form onSubmit={send} className="mt-6 flex items-end gap-2">
-        <label className="grow">
-          Message to Genie
-          <input
-            className="field"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            maxLength={1000}
-            autoComplete="off"
-          />
-        </label>
-        <button className="button" disabled={busy}>Send</button>
-      </form>
+        <form onSubmit={submit} className="px-4 pt-2 pb-4 lg:px-8">
+          <div className="mx-auto flex max-w-4xl gap-2 rounded-2xl border border-line bg-surface p-2 focus-within:border-leaf">
+            <input
+              className="min-w-0 grow bg-transparent px-3 py-2 outline-none placeholder:text-muted"
+              aria-label="Message to Genie"
+              placeholder="Two masala dosas, not too spicy"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              maxLength={1000}
+              autoComplete="off"
+            />
+            <button className="button px-3" disabled={busy} aria-label="Send"><ArrowUp className="size-5" aria-hidden /></button>
+          </div>
+        </form>
       </section>
+
       <CartPanel changes={toolsDone} />
     </div>
   );

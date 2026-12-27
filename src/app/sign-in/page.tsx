@@ -1,5 +1,10 @@
 import { AuthForm } from "../auth-form";
+import { FrontDoor } from "../front-door";
 
 export default function SignInPage() {
-  return <AuthForm mode="sign-in" />;
+  return (
+    <FrontDoor>
+      <AuthForm mode="sign-in" />
+    </FrontDoor>
+  );
 }

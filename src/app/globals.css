@@ -1,52 +1,130 @@
 @import "tailwindcss";
 
-@theme {
-  --color-background: #f5f7f4;
-  --color-surface: #ffffff;
-  --color-ink: #17211b;
-  --color-leaf: #0e7a4b;
-  --color-chilli: #c9341c;
-  --color-turmeric: #f2b705;
+/* "dark:" styles apply when <html> has data-theme="dark". */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Every colour has one name and two values: day here, night below. */
+:root {
+  color-scheme: light;
+  --background: #f5f7f4;
+  --surface: #ffffff;
+  --raised: #eaf1ec;
+  --line: #d5dfd8;
+  --ink: #17211b;
+  --muted: #55645a;
+  --leaf: #0e7a4b;
+  --leaf-strong: #0a613b;
+  --leaf-soft: #d9f0e3;
+  --on-leaf: #ffffff;
+  --chilli: #c9341c;
+  --chilli-soft: #fce4de;
+  --turmeric-soft: #fdf0c4;
+  --brand: #0b3b29;
+  --brand-raised: #14503a;
 }
 
-/* The fonts from layout.tsx. The second name is used while the first one loads. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0c1410;
+  --surface: #14201a;
+  --raised: #1d2d25;
+  --line: #2a3d33;
+  --ink: #e9f1eb;
+  --muted: #9fb3a6;
+  --leaf: #41c587;
+  --leaf-strong: #6ad7a2;
+  --leaf-soft: #153c2a;
+  --on-leaf: #06200f;
+  --chilli: #ff8a70;
+  --chilli-soft: #45201a;
+  --turmeric-soft: #3d3210;
+  --brand: #0f2b1f;
+  --brand-raised: #1a4030;
+}
+
 @theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-leaf: var(--leaf);
+  --color-leaf-strong: var(--leaf-strong);
+  --color-leaf-soft: var(--leaf-soft);
+  --color-on-leaf: var(--on-leaf);
+  --color-chilli: var(--chilli);
+  --color-chilli-soft: var(--chilli-soft);
+  --color-turmeric-soft: var(--turmeric-soft);
+  --color-brand: var(--brand);
+  --color-brand-raised: var(--brand-raised);
+
+  /* The same day and night. The receipt is always paper. */
+  --color-turmeric: #f2b705;
+  --color-on-brand: #f3f8f4;
+  --color-on-brand-muted: #b2cdbf;
+  --color-paper: #fffef9;
+  --color-paper-ink: #17211b;
+  --color-paper-pass: #0e7a4b;
+  --color-paper-block: #c9341c;
+
+  /* The fonts from layout.tsx. The second name is used while the first loads. */
   --font-heading: var(--heading), sans-serif;
   --font-sans: var(--body), sans-serif;
   --font-mono: var(--receipt), monospace;
 }
 
 @layer base {
+  body {
+    background: var(--background);
+    color: var(--ink);
+  }
+
   h1,
   h2 {
     @apply font-heading;
   }
+
+  button {
+    @apply cursor-pointer disabled:cursor-not-allowed;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-leaf;
+  }
 }
 
-body {
-  background: var(--color-background);
-  color: var(--color-ink);
-}
-
-/* Shared by the sign in, sign up and profile forms. */
 @layer components {
   .field {
-    @apply mt-1 block w-full rounded-md border border-ink/40 bg-surface px-3 py-2;
+    @apply mt-1.5 block w-full rounded-xl border border-line bg-background px-4 py-3 text-ink hover:border-muted;
   }
+
   .button {
-    @apply inline-block cursor-pointer rounded-md bg-leaf px-4 py-2 font-semibold text-surface disabled:cursor-wait disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-leaf px-5 py-3 font-semibold text-on-leaf transition-colors hover:bg-leaf-strong disabled:opacity-60;
   }
-  .field:focus-visible,
-  .button:focus-visible {
-    @apply outline-2 outline-offset-2 outline-ink;
+
+  .button-quiet {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 py-3 font-semibold text-ink transition-colors hover:bg-raised;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+
+  /* An option in the profile form: a tick box or radio that looks like a tile. */
+  .option {
+    @apply flex cursor-pointer items-center gap-3 rounded-xl border border-line px-4 py-3 transition-colors hover:border-muted has-checked:border-leaf has-checked:bg-leaf-soft;
   }
 }
 
-/* The Safety Receipt: a torn bottom edge, and lines that print one by one. */
+/* Paper with a torn bottom edge: the Safety Receipt and the order tickets. */
 .receipt {
+  background: var(--color-paper);
+  color: var(--color-paper-ink);
   mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) 50% / 16px 100%;
 }
 
+/* Receipt lines print one by one. */
 .print-line {
   animation: print-line 150ms ease-out both;
 }

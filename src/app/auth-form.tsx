@@ -30,7 +30,7 @@ export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
         setError(result.error.message ?? "That did not work. Please try again.");
         return;
       }
-      router.push("/profile");
+      router.push(isSignUp ? "/profile" : "/");
       router.refresh();
     } catch {
       setError("We could not reach the server. Please try again.");
@@ -40,25 +40,26 @@ export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
   }
 
   return (
-    <main className="mx-auto max-w-sm p-6">
-      <h1 className="text-2xl font-semibold">{isSignUp ? "Create your account" : "Sign in"}</h1>
+    <div className="w-full max-w-md">
+      <h1 className="text-4xl font-bold">{isSignUp ? "Create your account" : "Welcome back"}</h1>
+      <p className="mt-2 text-muted">{isSignUp ? "Next, you will tell us what you eat." : "Sign in to order with Genie."}</p>
 
       {/* method="post" keeps the password out of the URL if JavaScript has not loaded. */}
-      <form method="post" onSubmit={submit} className="mt-6 space-y-4">
+      <form method="post" onSubmit={submit} className="mt-8 space-y-5">
         {isSignUp && (
-          <label className="block">
+          <label className="block font-medium">
             Name
-            <input className="field" name="name" autoComplete="name" required />
+            <input className="field font-normal" name="name" autoComplete="name" required />
           </label>
         )}
-        <label className="block">
+        <label className="block font-medium">
           Email
-          <input className="field" name="email" type="email" autoComplete="email" required />
+          <input className="field font-normal" name="email" type="email" autoComplete="email" required />
         </label>
-        <label className="block">
-          Password {isSignUp && "(8 characters or more)"}
+        <label className="block font-medium">
+          Password {isSignUp && <span className="font-normal text-muted">(8 characters or more)</span>}
           <input
-            className="field"
+            className="field font-normal"
             name="password"
             type="password"
             autoComplete={isSignUp ? "new-password" : "current-password"}
@@ -66,18 +67,18 @@ export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
             required
           />
         </label>
-        {error && <p role="alert" className="text-chilli">{error}</p>}
-        <button className="button" disabled={busy}>
+        {error && <p role="alert" className="rounded-xl bg-chilli-soft px-4 py-3 text-chilli">{error}</p>}
+        <button className="button w-full" disabled={busy}>
           {busy ? "Please wait" : isSignUp ? "Create account" : "Sign in"}
         </button>
       </form>
 
-      <p className="mt-6">
+      <p className="mt-6 text-center text-muted">
         {isSignUp ? "Already have an account? " : "New here? "}
-        <Link className="underline" href={isSignUp ? "/sign-in" : "/sign-up"}>
+        <Link className="font-semibold text-leaf hover:text-leaf-strong" href={isSignUp ? "/sign-in" : "/sign-up"}>
           {isSignUp ? "Sign in" : "Create an account"}
         </Link>
       </p>
-    </main>
+    </div>
   );
 }

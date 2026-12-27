@@ -1,10 +1,11 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/auth/client";
 
-export function SignOutButton() {
+export function SignOutButton({ className = "" }: { className?: string }) {
   const router = useRouter();
   const [failed, setFailed] = useState(false);
 
@@ -19,9 +20,9 @@ export function SignOutButton() {
   }
 
   return (
-    <>
-      <button className="cursor-pointer underline" onClick={signOut}>Sign out</button>
-      {failed && <span role="alert" className="ml-2 text-chilli">Could not sign out. Try again.</span>}
-    </>
+    <button className={className} onClick={signOut} aria-label="Sign out" title="Sign out">
+      <LogOut className="size-5" aria-hidden />
+      {failed && <span role="alert" className="text-sm">Try again</span>}
+    </button>
   );
 }

@@ -14,9 +14,21 @@ export const metadata: Metadata = {
   description: "Order food from any AI assistant, with every dish safety-checked.",
 };
 
+// Runs before the page is drawn, so a night visitor never sees a white flash.
+// Uses the visitor's own choice, or else their device's setting.
+const chooseTheme = `
+  var saved = null;
+  try { saved = localStorage.getItem("theme"); } catch (e) {}
+  var night = matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = saved || (night ? "dark" : "light");
+`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${heading.variable} ${body.variable} ${receipt.variable}`}>
+    <html lang="en" className={`${heading.variable} ${body.variable} ${receipt.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: chooseTheme }} />
+      </head>
       <body>{children}</body>
     </html>
   );

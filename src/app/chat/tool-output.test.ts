@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { describe } from "./tool-line";
+import { describe, whyBlocked } from "./tool-output";
 
 const ok = (structuredContent: object) => ({ structuredContent });
 const failed = (text: string) => ({ isError: true, content: [{ text }] });
@@ -16,4 +16,13 @@ test.each([
   ["place_order", failed("Stop here. Ask the user"), "Waiting for your reply"],
 ])("%s reads well", (name, output, line) => {
   expect(describe(name, output)).toBe(line);
+});
+
+test("shows why dishes were blocked", () => {
+  const search = ok({ blocked: [{ reason: "Lists peanuts, which you avoid", count: 4 }] });
+  expect(whyBlocked(search)).toEqual(["Lists peanuts, which you avoid (4 left out)"]);
+
+  const refused = failed('{"error":{"message":"No","checks":[{"message":"Lists egg, which you avoid"}]}}');
+  expect(whyBlocked(refused)).toEqual(["Lists egg, which you avoid"]);
+  expect(whyBlocked(failed("Stop here."))).toEqual([]);
 });

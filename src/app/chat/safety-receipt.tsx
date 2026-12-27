@@ -4,7 +4,7 @@
 import type { Check, CheckStatus, Receipt } from "@/core/types";
 
 const WORDS: Record<CheckStatus, string> = { pass: "PASS", confirm: "ASK", block: "BLOCK" };
-const COLOURS: Record<CheckStatus, string> = { pass: "text-leaf", confirm: "text-ink", block: "text-chilli" };
+const COLOURS: Record<CheckStatus, string> = { pass: "text-paper-pass", confirm: "text-paper-ink", block: "text-paper-block" };
 const ICONS: Record<CheckStatus, string> = {
   pass: "M2 7l3 3 5-7", // a tick
   confirm: "M6 1v6M6 10v1", // an exclamation mark
@@ -20,9 +20,9 @@ export function SafetyReceipt({ receipt }: { receipt: Receipt }) {
   const blocked = all.filter((check) => check.status === "block").length;
 
   return (
-    <section aria-label="Safety Receipt" className="receipt bg-surface p-4 pb-8 font-mono text-sm">
+    <section aria-label="Safety Receipt" className="receipt p-4 pb-8 font-mono text-sm">
       <h2 className="font-mono text-center font-semibold uppercase">Safety Receipt</h2>
-      <p className="border-b border-dashed border-ink/40 pb-3 text-center text-xs">Checked by code, not by AI</p>
+      <p className="border-b border-dashed border-paper-ink/40 pb-3 text-center text-xs">Checked by code, not by AI</p>
 
       {sections.map((section) => (
         <div key={section.id} className="mt-3">
@@ -35,7 +35,7 @@ export function SafetyReceipt({ receipt }: { receipt: Receipt }) {
         </div>
       ))}
 
-      <p className="mt-3 border-t border-dashed border-ink/40 pt-3 text-center font-semibold">
+      <p className="mt-3 border-t border-dashed border-paper-ink/40 pt-3 text-center font-semibold">
         {all.length} checks, {blocked} blocked
       </p>
     </section>
