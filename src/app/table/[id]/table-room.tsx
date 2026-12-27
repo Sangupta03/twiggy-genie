@@ -1,13 +1,15 @@
 "use client";
 
-// The table itself: who is here, the menu, and what everyone is having.
+// The table itself: who is here, the menu, and what everyone is having
 
 import { Check, Link2, Plus, ShieldX, Trash2, TriangleAlert, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { DishArt } from "@/app/chat/dish-art";
+import { OrderTracker } from "@/app/chat/order-tracker";
 import { SafetyReceipt } from "@/app/chat/safety-receipt";
 import { describeProfile } from "@/app/describe-profile";
 import type { SafeTable } from "@/services/table";
+import { Checkout } from "./checkout";
 
 const ASK_EVERY = 4000; // milliseconds, so friends see each other's changes
 const COLOURS = ["#f2b705", "#ff9d85", "#8fcdf0", "#7fdc9f", "#d3b4f5", "#f7a8c4"];
@@ -59,10 +61,10 @@ export function TableRoom({ me, firstView }: { me: string; firstView: SafeTable 
       <section className="rounded-3xl bg-brand p-5 text-on-brand sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <h1 className="text-3xl font-bold sm:text-4xl">Your table at {table.restaurant.name}</h1>
-          <button className="inline-flex items-center gap-2 rounded-xl bg-turmeric px-5 py-3 font-semibold text-[#17211b] hover:brightness-110" onClick={copyLink}>
+          {!table.closed && <button className="inline-flex items-center gap-2 rounded-xl bg-turmeric px-5 py-3 font-semibold text-[#17211b] hover:brightness-110" onClick={copyLink}>
             {copied ? <Check className="size-5" aria-hidden /> : <Link2 className="size-5" aria-hidden />}
             {copied ? "Link copied" : "Copy invite link"}
-          </button>
+          </button>}
         </div>
         <ul className="mt-6 flex flex-wrap gap-3">
           {table.guests.map((guest) => (
@@ -79,6 +81,8 @@ export function TableRoom({ me, firstView }: { me: string; firstView: SafeTable 
         </ul>
       </section>
 
+      {table.closed && iAmHost && table.orderId && <OrderTracker orderId={table.orderId} />}
+      {table.closed && !iAmHost && <p className="rounded-xl bg-leaf-soft px-5 py-4 text-lg font-semibold text-leaf">Ordered! Your host can see when it arrives.</p>}
       {problem && <p role="alert" className="rounded-xl bg-chilli-soft px-4 py-3 font-medium text-chilli">{problem}</p>}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
@@ -149,6 +153,9 @@ export function TableRoom({ me, firstView }: { me: string; firstView: SafeTable 
             </ul>
             <p className="flex justify-between border-t border-line pt-3 text-lg font-bold"><span>Total</span><span>₹{table.total}</span></p>
           </div>
+          {iAmHost && !table.closed && table.items.length > 0 && (
+            <Checkout tableId={table.id} blocked={table.status === "blocked"} onOrdered={refresh} />
+          )}
           {table.items.length > 0 && (
             <SafetyReceipt receipt={{ dishes: table.items.map((item) => ({ dishId: item.id, name: item.name, checks: item.checks })), order: table.orderChecks }} />
           )}

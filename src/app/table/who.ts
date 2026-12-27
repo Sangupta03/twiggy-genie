@@ -1,5 +1,5 @@
 // Who is at the door of a Safe Table? The host is known by their login, a
-// friend by the secret in their cookie. Returns null for someone new.
+// friend by the secret in their cookie. Returns null for someone new
 
 import { cookies } from "next/headers";
 import { getCurrentUser } from "@/auth/session";

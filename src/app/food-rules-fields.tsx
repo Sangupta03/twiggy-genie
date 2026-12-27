@@ -1,5 +1,5 @@
 // The diet and allergen part of a form. Used by the profile and by friends
-// joining a Safe Table, so both ask exactly the same questions.
+// joining a Safe Table, so both ask exactly the same questions
 
 import { Bean, Egg, Leaf, Milk, Nut, Shell, ShieldBan, Sprout, Wheat, type LucideIcon } from "lucide-react";
 import { ALLERGEN_LABELS, type Allergen } from "@/core/allergens";

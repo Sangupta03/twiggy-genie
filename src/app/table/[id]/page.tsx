@@ -1,5 +1,5 @@
-// The page behind the shared link. New friends join first. Until then they see
-// only the restaurant and the names, not anybody's allergies.
+// The page behind the shared link, New friends join first, Until then they see
+// only the restaurant and the names, not anybody's allergies
 
 import Link from "next/link";
 import { notFound } from "next/navigation";

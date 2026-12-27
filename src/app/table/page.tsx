@@ -1,4 +1,4 @@
-// Where the host starts a Safe Table.
+// Where the host starts a Safe Table
 
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/auth/session";

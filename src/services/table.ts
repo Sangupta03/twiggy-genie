@@ -4,6 +4,8 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { and, eq, isNull } from "drizzle-orm";
 import { decide } from "../core/cart-rules";
+import { CITY_CENTRES } from "../core/cities";
+import { etaMinutes } from "../core/eta";
 import { checkTable, warnNeighbours, whoCanEat, type Guest, type TableLine } from "../core/table-rules";
 import { db, type Reader, type Transaction } from "../db/client";
 import { dishes, profiles, restaurants, safeTables, tableGuests, tableItems, user } from "../db/schema";
@@ -132,8 +134,13 @@ export async function viewTable(reader: Reader, tableId: string) {
     inUserCity: restaurant.city === profile.city,
   });
 
+  const prepTimes = items.map(({ dish }) => dish.prepMinutes);
+  const deliverable = items.length > 0 && restaurant.city === profile.city;
+
   return {
     id: tableId,
+    prepMinutes: Math.max(0, ...prepTimes),
+    etaMinutes: deliverable ? etaMinutes(prepTimes, restaurant, CITY_CENTRES[profile.city]) : null,
     restaurant: { id: restaurant.id, name: restaurant.name },
     orderId: table.orderId,
     closed: table.orderedAt !== null,

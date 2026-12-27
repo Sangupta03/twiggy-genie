@@ -2,7 +2,7 @@
 // confirmation id that placing the order needs.
 
 import { randomUUID } from "node:crypto";
-import { db } from "../db/client";
+import { db, type Transaction } from "../db/client";
 import { confirmations } from "../db/schema";
 import { loadCart, lockCart, type Cart } from "./cart";
 import { ServiceError } from "./errors";
@@ -19,19 +19,23 @@ export async function previewOrder(userId: string) {
     if (!cart) throw new ServiceError("CART_EMPTY", "The cart is empty");
     stopIfBlocked(cart);
 
-    const confirmation = {
-      id: randomUUID(),
-      cart: describeForConfirmation(cart),
-      expiresAt: new Date(Date.now() + CONFIRMATION_MINUTES * 60_000),
-      askedAgainAt: null,
-    };
-    await tx
-      .insert(confirmations)
-      .values({ userId, ...confirmation })
-      .onConflictDoUpdate({ target: confirmations.userId, set: confirmation });
-
-    return { confirmationId: confirmation.id, expiresAt: confirmation.expiresAt, cart };
+    return { ...(await giveConfirmation(tx, userId, describeForConfirmation(cart))), cart };
   });
+}
+
+// "description" is exactly what the user is agreeing to.
+export async function giveConfirmation(tx: Transaction, userId: string, description: string) {
+  const confirmation = {
+    id: randomUUID(),
+    cart: description,
+    expiresAt: new Date(Date.now() + CONFIRMATION_MINUTES * 60_000),
+    askedAgainAt: null,
+  };
+  await tx
+    .insert(confirmations)
+    .values({ userId, ...confirmation })
+    .onConflictDoUpdate({ target: confirmations.userId, set: confirmation });
+  return { confirmationId: confirmation.id, expiresAt: confirmation.expiresAt };
 }
 
 export function stopIfBlocked(cart: Cart) {

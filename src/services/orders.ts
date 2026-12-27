@@ -3,9 +3,9 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { canCancel, orderState } from "../core/order-state";
-import { db } from "../db/client";
+import { db, type Transaction } from "../db/client";
 import { confirmations, orderItems, orders, restaurants } from "../db/schema";
-import { emptyCart, loadCart, lockCart } from "./cart";
+import { emptyCart, loadCart, lockCart, type Cart } from "./cart";
 import { ServiceError } from "./errors";
 import { describeForConfirmation, stopIfBlocked } from "./preview";
 import { requireProfile } from "./profile";
@@ -19,59 +19,75 @@ export async function placeOrder(userId: string, confirmationId: string, secondY
     // If two requests arrive together, the second waits here and then finds
     // that the id is gone.
     await lockCart(tx, userId);
-
-    const idIs = and(eq(confirmations.id, confirmationId), eq(confirmations.userId, userId));
-    const [confirmation] = await tx.select().from(confirmations).where(idIs);
     const cart = await loadCart(tx, profile);
-    if (!confirmation || !cart || confirmation.cart !== describeForConfirmation(cart)) {
-      throw new ServiceError(
-        "CONFIRMATION_INVALID",
-        "This confirmation was already used, or the order has changed. Preview it again",
-      );
-    }
-    if (confirmation.expiresAt <= new Date()) {
-      throw new ServiceError("CONFIRMATION_EXPIRED", "This confirmation expired. Preview the order again");
-    }
+    const description = cart && describeForConfirmation(cart);
 
-    // The restaurant may have closed, or the profile changed, since the preview.
-    stopIfBlocked(cart);
-
-    // A yes only counts after we have asked, so an AI cannot send it early.
-    if (cart.status === "needs_reconfirmation" && !(secondYes && confirmation.askedAgainAt)) {
-      await tx.update(confirmations).set({ askedAgainAt: new Date() }).where(idIs);
-      return {
-        status: "needs_reconfirmation" as const,
-        total: cart.total,
-        reasons: cart.orderChecks.filter((check) => check.status === "confirm").map((c) => c.message),
-      };
-    }
-
-    const { etaMinutes } = cart;
-    if (etaMinutes === null) throw new Error("An allowed order must have an ETA");
-
-    const order = {
-      id: randomUUID(),
-      userId,
-      restaurantId: cart.restaurant.id,
-      address: cart.address,
-      city: cart.city,
-      total: cart.total,
-      prepMinutes: cart.prepMinutes,
-      etaMinutes,
-      receipt: {
-        dishes: cart.items.map(({ dishId, name, checks }) => ({ dishId, name, checks })),
-        order: cart.orderChecks,
-      },
-      placedAt: new Date(),
-    };
-    await tx.insert(orders).values(order);
-    await tx.insert(orderItems).values(
-      cart.items.map(({ dishId, name, price, quantity }) => ({ orderId: order.id, dishId, name, price, quantity })),
-    );
-    await emptyCart(tx, userId); // also deletes the confirmation id
-
-    return { status: "placed" as const, orderId: order.id, total: order.total, etaMinutes };
+    const result = await orderCart(tx, userId, cart, description, confirmationId, secondYes);
+    if (result.status === "placed") await emptyCart(tx, userId);
+    return result;
   });
+}
+
+// The one way to create an order, for a cart and for a Safe Table. The caller
+// must hold the lock and must have just loaded the cart.
+export async function orderCart(
+  tx: Transaction,
+  userId: string,
+  cart: Cart | null,
+  description: string | null, // what the user would be agreeing to now
+  confirmationId: string,
+  secondYes: boolean,
+) {
+  const idIs = and(eq(confirmations.id, confirmationId), eq(confirmations.userId, userId));
+  const [confirmation] = await tx.select().from(confirmations).where(idIs);
+  if (!confirmation || !cart || confirmation.cart !== description) {
+    throw new ServiceError(
+      "CONFIRMATION_INVALID",
+      "This confirmation was already used, or the order has changed. Preview it again",
+    );
+  }
+  if (confirmation.expiresAt <= new Date()) {
+    throw new ServiceError("CONFIRMATION_EXPIRED", "This confirmation expired. Preview the order again");
+  }
+
+  // The restaurant may have closed, or a profile changed, since the preview.
+  stopIfBlocked(cart);
+
+  // A yes only counts after we have asked, so an AI cannot send it early.
+  if (cart.status === "needs_reconfirmation" && !(secondYes && confirmation.askedAgainAt)) {
+    await tx.update(confirmations).set({ askedAgainAt: new Date() }).where(idIs);
+    return {
+      status: "needs_reconfirmation" as const,
+      total: cart.total,
+      reasons: cart.orderChecks.filter((check) => check.status === "confirm").map((c) => c.message),
+    };
+  }
+
+  const { etaMinutes } = cart;
+  if (etaMinutes === null) throw new Error("An allowed order must have an ETA");
+
+  const order = {
+    id: randomUUID(),
+    userId,
+    restaurantId: cart.restaurant.id,
+    address: cart.address,
+    city: cart.city,
+    total: cart.total,
+    prepMinutes: cart.prepMinutes,
+    etaMinutes,
+    receipt: {
+      dishes: cart.items.map(({ dishId, name, checks }) => ({ dishId, name, checks })),
+      order: cart.orderChecks,
+    },
+    placedAt: new Date(),
+  };
+  await tx.insert(orders).values(order);
+  await tx.insert(orderItems).values(
+    cart.items.map(({ dishId, name, price, quantity }) => ({ orderId: order.id, dishId, name, price, quantity })),
+  );
+  await tx.delete(confirmations).where(idIs); // it works only once
+
+  return { status: "placed" as const, orderId: order.id, total: order.total, etaMinutes };
 }
 
 export async function trackOrder(userId: string, orderId: string) {
