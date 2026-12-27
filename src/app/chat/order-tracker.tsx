@@ -62,7 +62,7 @@ export function OrderTracker({ orderId }: { orderId: string }) {
   if (!order) return <p role="status" className="card p-5 text-muted">{problem || "Finding your order"}</p>;
 
   return (
-    <section aria-label="Order tracking" className="card max-w-2xl overflow-hidden">
+    <section aria-label="Order tracking" className="card max-w-3xl overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 bg-brand px-5 py-4 text-on-brand">
         <div>
           <h3 className="font-heading text-xl font-semibold" aria-live="polite">{headline(order)}</h3>
