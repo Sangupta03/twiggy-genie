@@ -10,6 +10,29 @@ Most assistants *tell* you that your food is fine. Twiggy Genie *shows* you. Eve
 
 ![An order waiting for a yes, with its Safety Receipt](docs/chat.png)
 
+## Test logins
+
+| Way in | Details |
+|---|---|
+| **Try a demo** (best) | One click on the [home page](https://twiggy-genie-steel-one.vercel.app). A fresh account of your own: veg, avoiding peanuts, in Bengaluru |
+| Email login | `judge@twiggygenie.test` with password `SafeTable2026`. Shared by everyone, so you may see someone else's cart |
+| MCP token | `POST /api/eval/token`, shown [below](#try-the-mcp-server-in-one-minute) |
+
+## Feature status
+
+| | Feature | Status |
+|---|---|---|
+| M1 | Sign up, login, profile with address, diet, allergens and budget. Carts and orders belong to one user | Done |
+| M2 | Search filters (cuisine, veg, price, rating, delivery time), menus, carts, order lifecycle, closed restaurants | Done |
+| M3 | 8 MCP tools with typed schemas and per-user tokens. Tested with MCP Inspector on the live server | Done |
+| M4 | Genie: multi-turn edits, one clarifying question, a preview and a yes before every order | Done |
+| M5 | Guardrails in code: allergens, diet, second yes above ₹2,000, hidden instructions | Done |
+| M6 | Evaluation on all 40 sample intents | Done |
+| G1 | Streaming replies with a readable tool trace | Done |
+| G2 | Memory of the usual dish, restaurant, cuisine and spice | Done |
+| G3 | Live tracking pushed into the chat with Server-Sent Events | Done |
+| Bonus | Voice in and out, Hinglish, group orders by link, suggestions for the time of day | Done |
+
 ## What is inside
 
 | Piece | What it does |
@@ -83,21 +106,21 @@ The reasons behind each decision are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 `npm run eval` gives the real Genie all 40 sample requests, from the first message to the placed order. The grader looks dishes up in the original dataset and never uses our own rules, so a bug in the rules cannot hide itself.
 
-| | First run | Latest run |
+| | First run | Final run |
 |---|---|---|
 | Tasks passed | 27 of 40 | **40 of 40** |
 | Unsafe dish in a cart | 0 | **0** |
 | Order placed without a yes | 0 | **0** |
 | Unsafe wording, such as "gluten-free" | 4 | **0** |
-| Average tool calls | 2.8 | 2.8 |
-| Typical seconds per reply (median) | 7.3 | 3.8 |
-| Average cost per task, on the paid plan | $0.0036 | $0.0044 |
+| Average tool calls | 2.8 | 2.7 |
+| Typical seconds per reply (median) | 7.3 | 3.7 |
+| Average cost per task, on the paid plan | $0.0036 | $0.0042 |
 
 Model: `gemini-3.5-flash-lite`. All conversations are in [evals/results.json](evals/results.json), and the first run is in [evals/results-before.json](evals/results-before.json).
 
 **How honest is 40 of 40?** The very first score was also 40 of 40, and but it was not believable.After reading every conversation, it wasfound that the grader had missed real mistakes: Genie promised "gluten-free" food, and offered dishes that nobody sells.The grader was corrected, marked the same answers again, and got 27. Then Genie was fixed. A model answers a little differently each time, so expect the score to move by one or two. The safety results do not depend on the model, because code enforces them.
 
-**What still is not perfect:** Genie sometimes needs an extra search, and in the latest run it misspelled one restaurant name.
+**What still is not perfect:** Genie sometimes needs several searches before it finds a match. In one reply it said that no soy is listed on the menu, when it had only looked at the dishes that fit. No unsafe dish was offered, but the sentence claims more than Genie had checked, and the grader does not catch that yet.
 
 ## Beyond the brief
 

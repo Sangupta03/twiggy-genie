@@ -1,5 +1,73 @@
 # Architecture
 
+## Overview
+
+```mermaid
+flowchart TB
+  subgraph Clients
+    A[AI assistants]
+    B[Browser]
+  end
+  subgraph App["Next.js on Vercel"]
+    MCP["/mcp: token check, 8 typed tools"]
+    REST["/api: session check"]
+    CHAT["/api/chat: Genie"]
+    SVC["src/services: carts, previews, orders, tables"]
+    CORE["src/core: safety rules, ETA, order states"]
+  end
+  LLM[Gemini]
+  DB[(Neon Postgres)]
+  A -- bearer token --> MCP
+  B -- session cookie --> REST
+  B -- session cookie --> CHAT
+  CHAT -- the same 8 tools --> MCP
+  CHAT <--> LLM
+  MCP --> SVC
+  REST --> SVC
+  SVC --> CORE
+  SVC --> DB
+```
+
+Each layer calls only the one below it. Routes and tools hold no rules. The rules are pure functions with no database and no network, so they are quick to test and cannot be bypassed by choosing another way in.
+
+## Data model
+
+```mermaid
+erDiagram
+  user ||--o| profiles : "has diet, allergens, budget"
+  user ||--o| mcp_tokens : "has one token, stored as a hash"
+  user ||--o| carts : "has one"
+  user ||--o| confirmations : "has one at a time"
+  user ||--o{ orders : places
+  restaurants ||--o{ dishes : sells
+  restaurants ||--o{ orders : receives
+  carts ||--o{ cart_items : holds
+  dishes ||--o{ cart_items : "is in"
+  orders ||--o{ order_items : "copies name and price"
+  user ||--o{ safe_tables : hosts
+  safe_tables ||--o{ table_guests : seats
+  safe_tables ||--o{ table_items : holds
+  table_guests ||--o{ table_items : adds
+```
+
+- **Unknown is not empty.** A dish's allergens may be `null` (unknown) or an empty list (none listed). The first is blocked.
+- **An order is a record.** It keeps its own copy of names, prices and the Safety Receipt, so later menu changes do not rewrite it. A cancelled order is marked, not deleted.
+- **A confirmation** stores exactly what the user was shown. Deleting the row is what makes it work only once.
+- The login library adds `session`, `account`, `verification` and `rate_limit`.
+
+## Trade-offs
+
+| We chose | Instead of | Because | The cost |
+|---|---|---|---|
+| Block what we cannot check | Guess, or only warn | A wrong guess about an allergy can hurt someone | Someone who avoids fish cannot order at all |
+| Over budget asks for a second yes | A hard limit | Sample intent 5 expects a question, not a refusal | A user can still overspend, knowingly |
+| Work out the order state from the time | A background job | Nothing to run, and nothing to fail | The server must look again to notice a change |
+| Server-Sent Events | WebSocket | We only talk in one direction | Reconnects about once a minute |
+| Lock the cart row while ordering | Hope that two requests never meet | One confirmation can never make two orders | The second request waits a moment |
+| Genie calls the MCP server in the same program | Going over the network | Faster, and no token to manage | Genie and the server are deployed together |
+| A small, fast model with strict code around it | A larger model | Safety does not depend on the model, and it is cheaper | It sometimes needs an extra search |
+| Drawings of food | Photos | The dataset has none, and another plate's photo would mislead | Dishes of one kind look alike |
+
 ## Safety rules
 
 The rules live in `src/core/` as pure functions with no database or network access. They are written to run when a dish is added, when an order is previewed and when it is placed.
