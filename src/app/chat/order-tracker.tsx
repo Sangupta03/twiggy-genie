@@ -59,7 +59,7 @@ export function OrderTracker({ orderId }: { orderId: string }) {
     else setProblem("We could not cancel your order. Please try again.");
   }
 
-  if (!order) return <p role="status" className="card p-5 text-muted">{problem || "Finding your order"}</p>;
+  if (!order) return <p role="status" className="card min-h-60 p-5 text-muted">{problem || "Finding your order"}</p>;
 
   return (
     <section aria-label="Order tracking" className="card max-w-3xl overflow-hidden">

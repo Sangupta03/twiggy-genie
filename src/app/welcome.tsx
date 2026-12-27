@@ -3,6 +3,7 @@
 import { BadgeCheck, MessageCircle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { FrontDoor } from "./front-door";
+import { TryDemo } from "./try-demo";
 
 const POINTS = [
   { Icon: MessageCircle, colour: "bg-leaf-soft text-leaf", text: "Ask for food in your own words" },
@@ -23,8 +24,9 @@ export function Welcome() {
             </li>
           ))}
         </ul>
-        <div className="mt-10 flex flex-wrap gap-3">
-          <Link className="button" href="/sign-up">Create account</Link>
+        <div className="mt-10"><TryDemo /></div>
+        <div className="mt-6 flex flex-wrap gap-3 border-t border-line pt-6">
+          <Link className="button-quiet" href="/sign-up">Create account</Link>
           <Link className="button-quiet" href="/sign-in">Sign in</Link>
         </div>
       </div>
