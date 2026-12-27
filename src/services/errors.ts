@@ -13,7 +13,11 @@ export type ErrorCode =
   | "BLOCKED"
   | "CONFIRMATION_INVALID"
   | "CONFIRMATION_EXPIRED"
-  | "CANNOT_CANCEL";
+  | "CANNOT_CANCEL"
+  | "TABLE_NOT_FOUND"
+  | "TABLE_FULL"
+  | "TABLE_CLOSED"
+  | "NOT_ALLOWED";
 
 export class ServiceError extends Error {
   constructor(

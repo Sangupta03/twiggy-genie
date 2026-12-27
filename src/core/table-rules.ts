@@ -1,6 +1,7 @@
 // The rules for a group order. A personal dish is checked against the person
 // eating it. A shared dish is checked against everyone at the table.
 
+import { ALLERGEN_LABELS, normaliseAllergen } from "./allergens";
 import { checkOrder, type CartResult } from "./cart-rules";
 import { checkDish } from "./dish-rules";
 import type { CartLine, Check, Profile, RuleDish } from "./types";
@@ -42,4 +43,17 @@ export function whoCanEat(dish: RuleDish, guests: Guest[]): string[] {
   return guests
     .filter((guest) => checkDish(dish, guest).every((check) => check.status !== "block"))
     .map((guest) => guest.id);
+}
+
+// Someone else's plate is not blocked, but friends share a table and spoons.
+// So we tell them which personal dishes to keep apart.
+export function warnNeighbours(dish: RuleDish, guestId: string | null, guests: Guest[]): string[] {
+  if (guestId === null) return []; // shared dishes are checked against everyone
+  const inDish = new Set((dish.allergens ?? []).flatMap(normaliseAllergen));
+
+  return guests.flatMap((guest) => {
+    if (guest.id === guestId) return [];
+    const risky = guest.allergens.flatMap(normaliseAllergen).filter((allergen) => inDish.has(allergen));
+    return risky.map((allergen) => `Lists ${ALLERGEN_LABELS[allergen]}, which ${guest.name} avoids. Keep it apart`);
+  });
 }

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { loadDishes } from "../data/dataset";
 import { decide } from "./cart-rules";
-import { checkTable, whoCanEat, type Guest, type TableLine } from "./table-rules";
+import { checkTable, warnNeighbours, whoCanEat, type Guest, type TableLine } from "./table-rules";
 
 const asha: Guest = { id: "asha", name: "Asha", diet: "veg", allergens: ["peanut"] };
 const ravi: Guest = { id: "ravi", name: "Ravi", diet: "jain", allergens: [] };
@@ -53,4 +53,11 @@ test("the menu shows who can eat each dish", () => {
   expect(whoCanEat(dish("Jeera Rice"), everyone)).toEqual(["asha", "ravi", "meera", "kabir"]);
   expect(whoCanEat(dish("Fruit Custard"), everyone)).toEqual(["asha", "ravi", "kabir"]);
   expect(whoCanEat(dish("Butter Chicken"), everyone)).toEqual(["kabir"]);
+});
+
+test("warns friends about an allergen on someone else's plate", () => {
+  expect(warnNeighbours(dish("Lemon Rice"), "ravi", everyone)).toEqual([
+    "Lists peanuts, which Asha avoids. Keep it apart",
+  ]);
+  expect(warnNeighbours(dish("Jeera Rice"), "ravi", everyone)).toEqual([]);
 });
