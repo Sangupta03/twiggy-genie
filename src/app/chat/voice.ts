@@ -1,60 +1,75 @@
 "use client";
 
-// Ears and a mouth for Genie, using what the browser already has. Genie itself
-// still only reads and writes text.
+// Ears and a mouth for Genie. The ear records your voice, and Gemini writes it
+// down, because browsers cannot follow Hinglish. The mouth is the browser's own.
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
+import { isSilent, toWav } from "./wav";
 
-// TypeScript does not know this browser feature yet, so we describe the parts
-// that we use.
-type Recogniser = {
-  lang: string;
-  onresult: (event: { results: { 0: { 0: { transcript: string } } } }) => void;
-  onerror: (event: { error: string }) => void;
-  onend: () => void;
-  start: () => void;
-  stop: () => void;
-};
+const LONGEST = 30_000; // milliseconds
+const SAMPLES_PER_SECOND = 16_000; // enough for speech, and small to send
 
-// The browser listens for one language at a time, so the user chooses.
-export type VoiceLanguage = "en-IN" | "hi-IN";
-
-function findRecogniser(): (new () => Recogniser) | null {
-  const browser = window as unknown as Record<string, new () => Recogniser>;
-  return browser.SpeechRecognition ?? browser.webkitSpeechRecognition ?? null;
-}
-
-// Hears one sentence and hands over the text.
-export function useVoiceInput(language: VoiceLanguage, onHeard: (text: string) => void) {
-  const recogniser = useRef<Recogniser | null>(null);
-  const [listening, setListening] = useState(false);
+// Records one message and hands over the words.
+export function useVoiceInput(onHeard: (text: string) => void) {
+  const recorder = useRef<MediaRecorder | null>(null);
+  const [status, setStatus] = useState<"idle" | "listening" | "writing">("idle");
   const [problem, setProblem] = useState("");
-  // Firefox, for example, has no speech recognition. Then we hide the button.
-  const supported = useSyncExternalStore(() => () => {}, () => findRecogniser() !== null, () => false);
 
-  function start() {
-    const Recogniser = findRecogniser();
-    if (!Recogniser) return;
+  async function start() {
     stopSpeaking(); // or Genie would hear itself
-
-    const ear = new Recogniser();
-    ear.lang = language;
-    ear.onresult = (event) => onHeard(event.results[0][0].transcript);
-    ear.onerror = ({ error }) => setProblem(explain(error));
-    ear.onend = () => setListening(false);
-    recogniser.current = ear;
     setProblem("");
-    setListening(true);
-    ear.start();
+    try {
+      const microphone = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const ear = new MediaRecorder(microphone);
+      const pieces: Blob[] = [];
+      ear.ondataavailable = (event) => pieces.push(event.data);
+      ear.onstop = () => {
+        microphone.getTracks().forEach((track) => track.stop()); // the red recording light goes off
+        void writeDown(new Blob(pieces));
+      };
+      ear.start();
+      recorder.current = ear;
+      setStatus("listening");
+      setTimeout(() => ear.state === "recording" && ear.stop(), LONGEST);
+    } catch {
+      setProblem("Allow the microphone in your browser to speak to Genie.");
+    }
   }
 
-  return { supported, listening, problem, start, stop: () => recogniser.current?.stop() };
+  async function writeDown(recording: Blob) {
+    setStatus("writing");
+    try {
+      const samples = await prepare(recording);
+      const text = isSilent(samples) ? "" : await askGemini(toWav(samples, SAMPLES_PER_SECOND));
+      if (text) onHeard(text);
+      else setProblem("I did not hear anything. Please try again.");
+    } catch {
+      setProblem("I could not hear you. Try again, or type instead.");
+    }
+    setStatus("idle");
+  }
+
+  return { status, problem, start, stop: () => recorder.current?.stop() };
 }
 
-function explain(error: string): string {
-  if (error === "not-allowed") return "Allow the microphone in your browser to speak to Genie.";
-  if (error === "no-speech") return "I did not hear anything. Please try again.";
-  return "I could not hear you. You can type instead.";
+// Changes any browser's recording into one small, simple format.
+async function prepare(recording: Blob): Promise<Float32Array> {
+  const audio = new AudioContext();
+  const sound = await audio.decodeAudioData(await recording.arrayBuffer());
+  await audio.close();
+
+  const converter = new OfflineAudioContext(1, Math.ceil(sound.duration * SAMPLES_PER_SECOND), SAMPLES_PER_SECOND);
+  const source = converter.createBufferSource();
+  source.buffer = sound;
+  source.connect(converter.destination);
+  source.start();
+  return (await converter.startRendering()).getChannelData(0);
+}
+
+async function askGemini(sound: Blob): Promise<string> {
+  const response = await fetch("/api/listen", { method: "POST", body: sound });
+  if (!response.ok) throw new Error();
+  return (await response.json()).text;
 }
 
 export function speak(text: string) {
