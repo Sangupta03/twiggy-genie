@@ -5,6 +5,7 @@ import { createMCPClient } from "@ai-sdk/mcp";
 import { isStepCount, ToolLoopAgent, type LanguageModel } from "ai";
 import { handleMcp } from "../app/mcp/server";
 import type { SavedProfile } from "../services/cart";
+import { getTaste } from "../services/taste";
 import { writeInstructions } from "./instructions";
 import { waitForYes } from "./wait-for-yes";
 
@@ -14,7 +15,7 @@ const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 export async function createGenie(profile: SavedProfile, model: LanguageModel = chooseModel()) {
   return new ToolLoopAgent({
     model,
-    instructions: writeInstructions(profile),
+    instructions: writeInstructions(profile, await getTaste(profile.userId)),
     tools: waitForYes(await getTools(profile.userId)),
     stopWhen: isStepCount(12), // a confused model must not loop forever
   });

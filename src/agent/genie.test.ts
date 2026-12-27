@@ -4,9 +4,10 @@
 import { MockLanguageModelV4 } from "ai/test";
 import { beforeEach, expect, test, vi } from "vitest";
 import { addToCart } from "../services/cart";
-import { listOrders } from "../services/orders";
+import { cancelOrder, listOrders, placeOrder } from "../services/orders";
 import { previewOrder } from "../services/preview";
 import { requireProfile } from "../services/profile";
+import { getTaste } from "../services/taste";
 import { resetDb } from "../services/test-db";
 import { createGenie } from "./genie";
 import { writeInstructions } from "./instructions";
@@ -80,7 +81,29 @@ test("the second yes for a large order also needs a new message", async () => {
 });
 
 test("the instructions include the user's profile", async () => {
-  const text = writeInstructions(await requireProfile("asha"));
+  const text = writeInstructions(await requireProfile("asha"), await getTaste("asha"));
   expect(text).toContain("Diet: veg");
   expect(text).toContain("avoid: peanut");
+});
+
+async function orderDosa() {
+  await addToCart("asha", "SAFE", 1);
+  const result = await placeOrder("asha", (await previewOrder("asha")).confirmationId);
+  return result.status === "placed" ? result.orderId : "";
+}
+
+test("Genie learns from past orders, but not from cancelled ones", async () => {
+  await orderDosa();
+  await cancelOrder("asha", await orderDosa());
+  expect((await getTaste("asha")).usualDishes).toEqual([]);
+
+  await orderDosa();
+  const text = writeInstructions(await requireProfile("asha"), await getTaste("asha"));
+  expect(text).toContain("Dishes: Dosa");
+});
+
+test("one user's taste never reaches another", async () => {
+  await orderDosa();
+  await orderDosa();
+  expect((await getTaste("ravi")).usualDishes).toEqual([]);
 });
