@@ -85,3 +85,4 @@ Genie is a language model that uses tools in a loop. It gets food data only thro
 - **New allergies.** The server only knows saved allergens. If a user mentions a new one in the chat, Genie is told to ask them to save it first. This depends on the model.
 - **Memory.** Genie keeps nothing between messages. The last 20 messages are sent each time. The diet, allergens and cart come from the database.
 - **Limits.** Genie stops after 12 steps in one turn. The model is chosen by `GENIE_MODEL`.
+- **Taste.** Genie knows a user's usual dishes, cuisine and spice level. They are worked out from past orders each time, so nothing extra is stored. A habit needs two separate orders, and cancelled orders do not count. Taste only helps Genie choose. It never skips a safety check.
