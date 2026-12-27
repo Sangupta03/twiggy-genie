@@ -100,4 +100,4 @@ A group order by shared link. The host starts it, and friends join without an ac
 ## Spelling and voice
 
 - **Spelling.** The server corrects small mistakes in a search, so every assistant benefits. A word is corrected only when its letters are nearly right, or when it sounds exactly the same as a known word. The answer says what we searched for. Safety checks run on the dishes found, as always.
-- **Voice** uses the browser's own speech features. What was heard goes in the message box for the user to check. It is never sent automatically, because a misheard word could become a yes to an order.
+- **Voice.** Browsers understand one language at a time, but people here mix Hindi and English. So the page records the voice, and Gemini writes it down in English letters. A silent recording is stopped before it is sent, because the model once invented an order from silence. What was heard goes in the message box for the user to check. It is never sent automatically, because a misheard word could become a yes to an order.
