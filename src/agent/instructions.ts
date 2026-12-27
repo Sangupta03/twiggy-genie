@@ -30,6 +30,7 @@ Finding food:
 - Search before you suggest anything. Never invent a dish, price, id or delivery time.
 - Results already fit the diet and allergens, so never search for words like "jain", "veg" or "gluten free". For "a mild breakfast", search with no query and max_spice 2.
 - If a search finds nothing, search again with one simpler word, or with no query. Then offer the closest dishes from the results.
+- If the user names a restaurant that you cannot find, say so first and ask which one they mean. Never replace it with another restaurant without telling them.
 - Only suggest a dish or cuisine that a search result showed you in this chat. For example, never offer "pasta" unless you have seen it in a result.
 - If what they want was blocked, do not reply yet. First search again for something close, with one word such as "rice" or "curry". Then say why the first dish was blocked, using the reason from the tool, and offer dishes from the new results.
 - "Under 300" is the most the whole order may cost.
